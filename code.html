@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代码分析 - Python智能学习助手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f472b6 100%);
+            --chat-bg: #0f172a;
+            --card-bg: #1e293b;
+            --input-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --hover-bg: #334155;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--chat-bg);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes gradient-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(30,41,59,0.98);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            background: var(--bg-gradient);
+            background-size: 200% 200%;
+            animation: gradient-shift 4s ease infinite;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-title span { font-size: 26px; }
+
+        .nav-section {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-link-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .nav-link-item:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .nav-link-item.active {
+            background: rgba(99,102,241,0.15);
+            color: var(--primary-color);
+        }
+
+        .quick-examples-section {
+            padding: 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .examples-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: var(--hover-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .examples-toggle:hover {
+            background: rgba(99,102,241,0.2);
+        }
+
+        .examples-toggle span {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .examples-list {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .examples-list.open {
+            display: flex;
+        }
+
+        .example-item {
+            padding: 12px;
+            background: rgba(30,41,59,0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .example-item:hover {
+            background: var(--hover-bg);
+            border-color: var(--primary-color);
+            transform: translateX(4px);
+            box-shadow: 0 4px 15px rgba(99,102,241,0.2);
+        }
+
+        .example-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(99,102,241,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .example-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .example-title {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .example-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--bg-gradient);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 600; font-size: 14px;
+        }
+
+        .username {
+            font-weight: 600; font-size: 12.5px; color: var(--text-primary);
+        }
+
+        .btn-logout {
+            padding: 8px;
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 8px;
+            color: var(--error-color);
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn-logout:hover {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-header {
+            padding: 20px 24px;
+            background: rgba(30,41,59,0.98);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .main-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .main-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-item {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+
+        .tab-item.active {
+            background: rgba(99,102,241,0.15);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .tab-item:not(.active) {
+            color: var(--text-secondary);
+        }
+
+        .tab-item:not(.active):hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+            animation: slideUp 0.4s ease;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .code-input-section {
+            margin-bottom: 20px;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .code-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .code-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .code-action-btn {
+            padding: 6px 12px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .code-action-btn:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .code-editor {
+            background: #0f172a;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .code-toolbar {
+            padding: 10px 16px;
+            background: rgba(30,41,59,0.8);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-lang {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .code-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            background: #0f172a;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+        }
+
+        .btn-primary {
+            padding: 12px 24px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .analysis-results {
+            margin-top: 20px;
+        }
+
+        .result-section {
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error-item {
+            padding: 14px;
+            background: rgba(239,68,68,0.1);
+            border-left: 3px solid var(--error-color);
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 12px;
+        }
+
+        .error-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--error-color);
+            margin-bottom: 6px;
+        }
+
+        .error-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .error-solution {
+            padding: 12px;
+            background: rgba(16,185,129,0.1);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .solution-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--success-color);
+            margin-bottom: 6px;
+        }
+
+        .solution-code {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            overflow-x: auto;
+        }
+
+        .solution-code pre {
+            margin: 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        .success-message {
+            padding: 16px;
+            background: rgba(16,185,129,0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .success-icon {
+            font-size: 24px;
+        }
+
+        .success-text {
+            font-size: 14px;
+            color: var(--success-color);
+            font-weight: 500;
+        }
+
+        .code-generator-section {
+            margin-top: 20px;
+        }
+
+        .generator-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .generator-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+        }
+
+        .generated-code {
+            background: #0f172a;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .generated-code-header {
+            padding: 12px 16px;
+            background: rgba(30,41,59,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .generated-code-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .copy-btn {
+            padding: 6px 12px;
+            background: rgba(99,102,241,0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .generated-code-content {
+            padding: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .generated-code-content pre {
+            margin: 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        .loading-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            gap: 12px;
+        }
+
+        .loading-spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* 美化滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #475569, #334155);
+            border-radius: 4px;
+            border: 2px solid rgba(30, 41, 59, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #64748b, #475569);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: rgba(30, 41, 59, 0.4);
+        }
+
+        /* Firefox 滚动条样式 */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #475569 rgba(30, 41, 59, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <span>🐍</span>
+                    Python学习助手
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <ul class="nav-links">
+                    <li class="nav-link-item" onclick="navigateTo('/learn')">
+                        <span>💬</span> 新对话
+                    </li>
+                    <li class="nav-link-item active" onclick="navigateTo('/code')">
+                        <span>💻</span> 代码分析
+                    </li>
+                    <li class="nav-link-item" onclick="navigateTo('/quiz')">
+                        <span>📝</span> 练习题
+                    </li>
+                    <li class="nav-link-item" onclick="navigateTo('/notes')">
+                        <span>📒</span> 学习笔记
+                    </li>
+                    <li class="nav-link-item" onclick="navigateTo('/profile')">
+                        <span>👤</span> 个人中心
+                    </li>
+                </ul>
+            </div>
+
+            <div class="quick-examples-section">
+                <div class="section-title">快速示例</div>
+                <div class="examples-toggle" onclick="toggleExamples()">
+                    <span>展开示例</span>
+                    <span id="examplesArrow">▼</span>
+                </div>
+                <div class="examples-list" id="examplesList">
+                    <div class="example-item" onclick="loadExample('basic_loop')">
+                        <div class="example-icon">🔄</div>
+                        <div class="example-info">
+                            <div class="example-title">基础循环</div>
+                            <div class="example-desc">打印1到10的数字</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('function_def')">
+                        <div class="example-icon">📝</div>
+                        <div class="example-info">
+                            <div class="example-title">函数定义</div>
+                            <div class="example-desc">创建一个加法函数</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('list_operation')">
+                        <div class="example-icon">📋</div>
+                        <div class="example-info">
+                            <div class="example-title">列表操作</div>
+                            <div class="example-desc">列表的常用方法</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('error_code')">
+                        <div class="example-icon">⚠️</div>
+                        <div class="example-info">
+                            <div class="example-title">错误代码</div>
+                            <div class="example-desc">包含常见错误的代码</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('class_def')">
+                        <div class="example-icon">🏷️</div>
+                        <div class="example-info">
+                            <div class="example-title">类定义</div>
+                            <div class="example-desc">创建一个简单的类</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('file_operation')">
+                        <div class="example-icon">📁</div>
+                        <div class="example-info">
+                            <div class="example-title">文件操作</div>
+                            <div class="example-desc">读写文件示例</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('exception')">
+                        <div class="example-icon">🛡️</div>
+                        <div class="example-info">
+                            <div class="example-title">异常处理</div>
+                            <div class="example-desc">try-except用法</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('dict_operation')">
+                        <div class="example-icon">🗂️</div>
+                        <div class="example-info">
+                            <div class="example-title">字典操作</div>
+                            <div class="example-desc">字典的增删改查</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('string_format')">
+                        <div class="example-icon">📄</div>
+                        <div class="example-info">
+                            <div class="example-title">字符串格式化</div>
+                            <div class="example-desc">f-string和format方法</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('list_comprehension')">
+                        <div class="example-icon">✨</div>
+                        <div class="example-info">
+                            <div class="example-title">列表推导式</div>
+                            <div class="example-desc">简洁创建列表</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('lambda_function')">
+                        <div class="example-icon">⚡</div>
+                        <div class="example-info">
+                            <div class="example-title">Lambda函数</div>
+                            <div class="example-desc">匿名函数用法</div>
+                        </div>
+                    </div>
+                    <div class="example-item" onclick="loadExample('decorator')">
+                        <div class="example-icon">🎀</div>
+                        <div class="example-info">
+                            <div class="example-title">装饰器</div>
+                            <div class="example-desc">函数装饰器示例</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="username" id="username">用户名</div>
+                    <button class="btn-logout" onclick="logout()">退出</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="main-header">
+                <div>
+                    <div class="main-title">代码分析工具</div>
+                    <div class="main-subtitle">输入Python代码进行错误检测和优化建议</div>
+                </div>
+                <div class="tabs">
+                    <div class="tab-item active" onclick="switchTab('analysis')">代码纠错</div>
+                    <div class="tab-item" onclick="switchTab('generator')">代码生成</div>
+                </div>
+            </div>
+
+            <div class="content-area" id="contentArea">
+                <!-- 代码纠错区域 -->
+                <div id="analysisTab" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">🔍</div>
+                            <div>
+                                <div class="card-title">代码分析</div>
+                                <div class="card-desc">输入Python代码，我来帮你检测错误并提供优化建议</div>
+                            </div>
+                        </div>
+
+                        <div class="code-input-section">
+                            <div class="code-header">
+                                <span class="code-label">输入代码</span>
+                                <div class="code-actions">
+                                    <button class="code-action-btn" onclick="clearCode()">清空</button>
+                                    <button class="code-action-btn" onclick="loadErrorExample()">加载示例</button>
+                                </div>
+                            </div>
+                            <div class="code-editor">
+                                <div class="code-toolbar">
+                                    <span class="code-lang">Python</span>
+                                </div>
+                                <textarea class="code-textarea" id="codeInput" placeholder="请输入Python代码..."></textarea>
+                            </div>
+                        </div>
+
+                        <button class="btn-primary" onclick="analyzeCode()">
+                            <span>🔍</span> 分析代码
+                        </button>
+
+                        <div class="analysis-results" id="analysisResults">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 代码生成区域 -->
+                <div id="generatorTab" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">✨</div>
+                            <div>
+                                <div class="card-title">代码生成器</div>
+                                <div class="card-desc">输入需求描述，自动生成Python代码</div>
+                            </div>
+                        </div>
+
+                        <div class="code-generator-section">
+                            <input type="text" 
+                                   class="generator-input" 
+                                   id="generatorInput" 
+                                   placeholder="例如：生成一个计算斐波那契数列的函数">
+                            
+                            <button class="btn-primary" onclick="generateCode()">
+                                <span>✨</span> 生成代码
+                            </button>
+                        </div>
+
+                        <div id="generatedCodeResult">
+                        </div>
+
+                        <div style="margin-top: 24px;">
+                            <div class="card-title" style="margin-bottom: 12px;">📋 常用代码模板</div>
+                            <div class="examples-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+                                <div class="example-card" onclick="generateFromTemplate('fibonacci')">
+                                    <div style="padding: 12px; background: var(--hover-bg); border-radius: 10px; cursor: pointer; transition: all 0.3s;">
+                                        <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px;">斐波那契数列</div>
+                                        <div style="font-size: 11px; color: var(--text-secondary);">生成斐波那契数列函数</div>
+                                    </div>
+                                </div>
+                                <div class="example-card" onclick="generateFromTemplate('sort')">
+                                    <div style="padding: 12px; background: var(--hover-bg); border-radius: 10px; cursor: pointer; transition: all 0.3s;">
+                                        <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px;">快速排序</div>
+                                        <div style="font-size: 11px; color: var(--text-secondary);">实现快速排序算法</div>
+                                    </div>
+                                </div>
+                                <div class="example-card" onclick="generateFromTemplate('web_scraping')">
+                                    <div style="padding: 12px; background: var(--hover-bg); border-radius: 10px; cursor: pointer; transition: all 0.3s;">
+                                        <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px;">网页爬虫</div>
+                                        <div style="font-size: 11px; color: var(--text-secondary);">使用requests爬取网页</div>
+                                    </div>
+                                </div>
+                                <div class="example-card" onclick="generateFromTemplate('data_analysis')">
+                                    <div style="padding: 12px; background: var(--hover-bg); border-radius: 10px; cursor: pointer; transition: all 0.3s;">
+                                        <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px;">数据分析</div>
+                                        <div style="font-size: 11px; color: var(--text-secondary);">使用pandas分析数据</div>
+                                    </div>
+                                </div>
+                                <div class="example-card" onclick="generateFromTemplate('api')">
+                                    <div style="padding: 12px; background: var(--hover-bg); border-radius: 10px; cursor: pointer; transition: all 0.3s;">
+                                        <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px;">REST API</div>
+                                        <div style="font-size: 11px; color: var(--text-secondary);">使用FastAPI创建API</div>
+                                    </div>
+                                </div>
+                                <div class="example-card" onclick="generateFromTemplate('file_processing')">
+                                    <div style="padding: 12px; background: var(--hover-bg); border-radius: 10px; cursor: pointer; transition: all 0.3s;">
+                                        <div style="font-weight: 600; font-size: 13px; margin-bottom: 4px;">文件处理</div>
+                                        <div style="font-size: 11px; color: var(--text-secondary);">批量处理文件</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/api/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const user = await response.json();
+                    document.getElementById('username').textContent = user.username;
+                    document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+
+        function navigateTo(url) {
+            window.location.href = url;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-item').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+            
+            document.querySelector(`.tab-item:nth-child(${tabName === 'analysis' ? 1 : 2})`).classList.add('active');
+            document.getElementById(`${tabName}Tab`).style.display = 'block';
+        }
+
+        function toggleExamples() {
+            const list = document.getElementById('examplesList');
+            const arrow = document.getElementById('examplesArrow');
+            
+            list.classList.toggle('open');
+            arrow.textContent = list.classList.contains('open') ? '▲' : '▼';
+        }
+
+        const examples = {
+            basic_loop: `for i in range(1, 11):
+    print(i)`,
+            function_def: `def add(a, b):
+    return a + b
+
+result = add(3, 5)
+print(result)`,
+            list_operation: `fruits = ["apple", "banana", "cherry"]
+fruits.append("orange")
+fruits.remove("banana")
+print(fruits)`,
+            error_code: `def calculate_average(numbers):
+    total = 0
+    for num in numbers:
+        total += num
+    return total / len(numbers)
+
+result = calculate_average([])
+print(result)`,
+            class_def: `class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+    
+    def greet(self):
+        print(f"Hello, my name is {self.name}")
+
+p = Person("Alice", 25)
+p.greet()`,
+            file_operation: `with open("example.txt", "r") as f:
+    content = f.read()
+    print(content)`,
+            exception: `try:
+    result = 10 / 0
+except ZeroDivisionError:
+    print("不能除以零")`,
+            dict_operation: `student = {"name": "小明", "age": 18}
+student["score"] = 95
+print(student.get("name"))`,
+            string_format: `name = "Alice"
+age = 25
+
+# f-string格式化
+print(f"姓名: {name}, 年龄: {age}")
+
+# format方法
+print("姓名: {}, 年龄: {}".format(name, age))
+
+# 格式化数字
+pi = 3.1415926
+print(f"圆周率: {pi:.2f}")`,
+            list_comprehension: `# 生成平方数列表
+squares = [x**2 for x in range(1, 11)]
+print(squares)
+
+# 带条件的列表推导式
+even_numbers = [x for x in range(1, 21) if x % 2 == 0]
+print(even_numbers)
+
+# 嵌套列表推导式
+matrix = [[1, 2], [3, 4], [5, 6]]
+flattened = [num for row in matrix for num in row]
+print(flattened)`,
+            lambda_function: `# 创建lambda函数
+add = lambda x, y: x + y
+print(add(3, 5))
+
+# 与map配合使用
+numbers = [1, 2, 3, 4]
+squared = list(map(lambda x: x**2, numbers))
+print(squared)
+
+# 与filter配合使用
+even_numbers = list(filter(lambda x: x % 2 == 0, numbers))
+print(even_numbers)`,
+            decorator: `def timer(func):
+    import time
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)
+        end = time.time()
+        print(f"{func.__name__} 耗时: {end - start:.2f}秒")
+        return result
+    return wrapper
+
+@timer
+def slow_function():
+    for i in range(1000000):
+        pass
+
+slow_function()`
+        };
+
+        function loadExample(exampleName) {
+            document.getElementById('codeInput').value = examples[exampleName] || '';
+            document.getElementById('examplesList').classList.remove('open');
+            document.getElementById('examplesArrow').textContent = '▼';
+        }
+
+        function loadErrorExample() {
+            loadExample('error_code');
+        }
+
+        function clearCode() {
+            document.getElementById('codeInput').value = '';
+            document.getElementById('analysisResults').innerHTML = '';
+        }
+
+        async function analyzeCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            
+            if (!code) {
+                alert('请输入代码');
+                return;
+            }
+
+            document.getElementById('analysisResults').innerHTML = `
+                <div class="loading-indicator">
+                    <div class="loading-spinner"></div>
+                    <span class="loading-text">正在分析代码...</span>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/analyze-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displayAnalysisResults(data);
+                } else {
+                    displayAnalysisResults(getMockAnalysis(code));
+                }
+            } catch (error) {
+                displayAnalysisResults(getMockAnalysis(code));
+            }
+        }
+
+        function getMockAnalysis(code) {
+            const errors = [];
+            let optimizedCode = code;
+
+            if (code.includes('len(numbers)') && code.includes('/')) {
+                errors.push({
+                    type: 'ZeroDivisionError',
+                    message: '可能的除零错误',
+                    description: '当numbers列表为空时，len(numbers)返回0，会导致ZeroDivisionError',
+                    line: code.split('\n').findIndex(line => line.includes('/ len')) + 1,
+                    solution: '在除法前检查列表是否为空',
+                    corrected_code: code.replace(
+                        /return total \/ len\(numbers\)/,
+                        'if len(numbers) == 0:\n        return 0\n    return total / len(numbers)'
+                    )
+                });
+            }
+
+            if (!code.includes('if') && !code.includes('try')) {
+                errors.push({
+                    type: '建议优化',
+                    message: '缺乏错误处理',
+                    description: '建议添加适当的错误处理机制，使代码更加健壮',
+                    line: 1,
+                    solution: '考虑添加try-except块或条件检查',
+                    corrected_code: code
+                });
+            }
+
+            if (code.includes('print(') && !code.includes('def ') && !code.includes('class ')) {
+                errors.push({
+                    type: '代码结构',
+                    message: '代码可封装为函数',
+                    description: '将重复代码封装为函数可以提高代码的复用性和可读性',
+                    line: 1,
+                    solution: '考虑将代码封装为函数',
+                    corrected_code: code
+                });
+            }
+
+            return {
+                errors: errors,
+                optimized_code: optimizedCode,
+                suggestions: [
+                    { type: '代码风格', message: '代码格式良好，建议使用PEP8规范' },
+                    { type: '性能优化', message: '当前代码复杂度较低，性能良好' }
+                ]
+            };
+        }
+
+        function displayAnalysisResults(data) {
+            const container = document.getElementById('analysisResults');
+            
+            if (data.errors && data.errors.length > 0) {
+                let html = `
+                    <div class="result-section">
+                        <div class="result-title">
+                            <span>⚠️</span> 检测到的问题
+                        </div>
+                `;
+
+                data.errors.forEach((error, index) => {
+                    html += `
+                        <div class="error-item">
+                            <div class="error-title">${index + 1}. ${error.message}</div>
+                            <div class="error-desc">${error.description}</div>
+                            ${error.line ? `<div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">位置：第 ${error.line} 行</div>` : ''}
+                            <div class="error-solution">
+                                <div class="solution-title">💡 解决方案</div>
+                                <div style="font-size: 12px; color: var(--text-primary);">${error.solution}</div>
+                                ${error.corrected_code ? `
+                                    <div class="solution-code">
+                                        <pre>${escapeHtml(error.corrected_code)}</pre>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = `
+                    <div class="success-message">
+                        <span class="success-icon">✅</span>
+                        <span class="success-text">代码分析完成！未检测到明显错误，代码质量良好。</span>
+                    </div>
+                `;
+            }
+
+            if (data.suggestions && data.suggestions.length > 0) {
+                let suggestionsHtml = `
+                    <div class="result-section">
+                        <div class="result-title">
+                            <span>💡</span> 优化建议
+                        </div>
+                `;
+
+                data.suggestions.forEach(suggestion => {
+                    suggestionsHtml += `
+                        <div style="padding: 12px; background: rgba(245,158,11,0.1); border-radius: 8px; margin-bottom: 8px;">
+                            <div style="font-size: 13px; font-weight: 600; color: var(--warning-color); margin-bottom: 4px;">${suggestion.type}</div>
+                            <div style="font-size: 13px; color: var(--text-secondary);">${suggestion.message}</div>
+                        </div>
+                    `;
+                });
+
+                suggestionsHtml += '</div>';
+                container.innerHTML += suggestionsHtml;
+            }
+        }
+
+        async function generateCode() {
+            const prompt = document.getElementById('generatorInput').value.trim();
+            
+            if (!prompt) {
+                alert('请输入代码生成需求');
+                return;
+            }
+
+            document.getElementById('generatedCodeResult').innerHTML = `
+                <div class="loading-indicator">
+                    <div class="loading-spinner"></div>
+                    <span class="loading-text">正在生成代码...</span>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/generate-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    displayGeneratedCode(data.code);
+                } else {
+                    displayGeneratedCode(getMockGeneratedCode(prompt));
+                }
+            } catch (error) {
+                displayGeneratedCode(getMockGeneratedCode(prompt));
+            }
+        }
+
+        function generateFromTemplate(templateName) {
+            const prompts = {
+                fibonacci: '生成一个计算斐波那契数列的函数',
+                sort: '实现快速排序算法',
+                web_scraping: '使用requests库爬取网页内容',
+                data_analysis: '使用pandas进行简单的数据统计分析',
+                api: '使用FastAPI创建一个简单的REST API',
+                file_processing: '批量处理文件夹中的CSV文件'
+            };
+
+            document.getElementById('generatorInput').value = prompts[templateName];
+            generateCode();
+        }
+
+        function getMockGeneratedCode(prompt) {
+            if (prompt.includes('斐波那契')) {
+                return `def fibonacci(n):
+    """
+    计算斐波那契数列的第n项
+    :param n: 位置（从0开始）
+    :return: 斐波那契数
+    """
+    if n <= 0:
+        return 0
+    elif n == 1:
+        return 1
+    
+    a, b = 0, 1
+    for _ in range(2, n + 1):
+        a, b = b, a + b
+    
+    return b
+
+# 示例用法
+print(fibonacci(10))  # 输出: 55`;
+            }
+
+            if (prompt.includes('排序')) {
+                return `def quick_sort(arr):
+    """
+    快速排序算法实现
+    :param arr: 待排序的列表
+    :return: 排序后的列表
+    """
+    if len(arr) <= 1:
+        return arr
+    
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    
+    return quick_sort(left) + middle + quick_sort(right)
+
+# 示例用法
+numbers = [3, 6, 8, 10, 1, 2, 1]
+print(quick_sort(numbers))  # 输出: [1, 1, 2, 3, 6, 8, 10]`;
+            }
+
+            if (prompt.includes('爬虫') || prompt.includes('爬取')) {
+                return `import requests
+from bs4 import BeautifulSoup
+
+def scrape_website(url):
+    """
+    使用requests和BeautifulSoup爬取网页
+    :param url: 目标网页URL
+    :return: 页面标题和正文内容
+    """
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        
+        soup = BeautifulSoup(response.text, 'html.parser')
+        
+        title = soup.title.string if soup.title else '无标题'
+        paragraphs = [p.get_text() for p in soup.find_all('p')]
+        
+        return {
+            'title': title,
+            'content': '\\n'.join(paragraphs[:5])  # 只返回前5个段落
+        }
+    
+    except Exception as e:
+        return {'error': str(e)}
+
+# 示例用法
+result = scrape_website('https://example.com')
+print(result['title'])`;
+            }
+
+            return `# 根据您的需求生成的代码
+
+def example_function():
+    """
+    示例函数
+    """
+    # 在此处编写您需要的代码逻辑
+    pass
+
+# 示例用法
+if __name__ == "__main__":
+    example_function()`;
+        }
+
+        function displayGeneratedCode(code) {
+            document.getElementById('generatedCodeResult').innerHTML = `
+                <div class="generated-code">
+                    <div class="generated-code-header">
+                        <span class="generated-code-title">生成的代码</span>
+                        <button class="copy-btn" onclick="copyGeneratedCode()">复制代码</button>
+                    </div>
+                    <div class="generated-code-content">
+                        <pre id="generatedCodeContent">${escapeHtml(code)}</pre>
+                    </div>
+                </div>
+            `;
+        }
+
+        function copyGeneratedCode() {
+            const code = document.getElementById('generatedCodeContent').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('代码已复制到剪贴板！');
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        loadUserInfo();
+    </script>
+</body>
+</html>

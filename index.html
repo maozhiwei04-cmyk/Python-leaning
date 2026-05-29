@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python智能编程学习系统 - Multi-Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+        }
+
+        .header .version {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .input-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .input-wrapper {
+            margin-bottom: 12px;
+        }
+
+        .input-wrapper label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .input-wrapper textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: "Consolas", monospace;
+            resize: vertical;
+        }
+
+        .input-wrapper textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #48dbfb;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #0bc4e2;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            padding: 20px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            font-size: 1em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-content {
+            color: #444;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .profile-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .profile-item .label {
+            color: #888;
+            font-size: 11px;
+        }
+
+        .profile-item .value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .topic-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .topic-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        .question-item {
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .question-item h4 {
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .question-item .meta {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .practice-area {
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        .practice-area textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: "Consolas", monospace;
+            font-size: 13px;
+            resize: vertical;
+            background: #2d2d2d;
+            color: #f8f8f2;
+        }
+
+        .practice-area textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .output-area {
+            background: #f8f8f8;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 10px;
+            min-height: 50px;
+            font-family: monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        .output-area.error {
+            background: #fff0f0;
+            color: #d63031;
+        }
+
+        .output-area.success {
+            background: #f0fff0;
+            color: #00b894;
+        }
+
+        .practice-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-run {
+            background: #00b894;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-run:hover {
+            background: #00a185;
+        }
+
+        .btn-similar {
+            background: #fdcb6e;
+            color: #333;
+        }
+
+        .btn-similar:hover {
+            background: #f9bf3b;
+        }
+
+        .btn-answer {
+            background: #74b9ff;
+            color: white;
+        }
+
+        .btn-answer:hover {
+            background: #0984e3;
+        }
+
+        .path-step {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .path-step .stage {
+            width: 26px;
+            height: 26px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 11px;
+            margin-right: 10px;
+        }
+
+        .path-step .info {
+            flex: 1;
+        }
+
+        .path-step .info .title {
+            font-weight: bold;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .path-step .info .resource {
+            font-size: 10px;
+            color: #888;
+        }
+
+        .path-step .status {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .status.current { background: #ff6b6b; color: white; }
+        .status.review { background: #feca57; color: #333; }
+        .status.not-started { background: #e0e0e0; color: #666; }
+        .status.priority { background: #48dbfb; color: #333; }
+
+        .error-item {
+            background: white;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 6px;
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .error-item .error-type {
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .error-item .error-line {
+            color: #888;
+            font-size: 11px;
+            margin: 4px 0;
+        }
+
+        .error-item .error-code {
+            background: #f8f8f8;
+            padding: 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .suggestion-item {
+            background: white;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 6px;
+            border-left: 3px solid #667eea;
+            font-size: 13px;
+        }
+
+        .agent-flow {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .agent-flow span {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            margin: 2px;
+        }
+
+        .arrow {
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 35px;
+            height: 35px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .similar-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5em; }
+            .mode-switch { flex-direction: column; }
+            .profile-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐍 Python智能编程学习系统</h1>
+            <span class="version">Multi-Agent v2.0</span>
+        </div>
+
+        <div class="main-card">
+            <div class="input-section">
+                <div class="mode-switch">
+                    <button class="mode-btn active" data-mode="learn">📖 学习分析</button>
+                    <button class="mode-btn" data-mode="code">🔍 代码分析</button>
+                </div>
+
+                <div class="input-wrapper">
+                    <label>请输入你的问题：</label>
+                    <textarea id="input-text" placeholder="学习模式：如"我不会for循环""></textarea>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="submit-btn" onclick="submitRequest()">
+                        🚀 开始分析
+                    </button>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Multi-Agent正在协作分析中...</p>
+            </div>
+
+            <div class="result-section" id="result">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'learn';
+        let currentTopic = '';
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMode = this.dataset.mode;
+            });
+        });
+
+        async function submitRequest() {
+            const input = document.getElementById('input-text').value.trim();
+            if (!input) {
+                alert('请输入内容');
+                return;
+            }
+
+            showLoading(true);
+            hideResult();
+
+            try {
+                if (currentMode === 'code') {
+                    await analyzeCode(input);
+                } else {
+                    await analyzeLearn(input);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('请求失败，请确保服务器正在运行');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function analyzeLearn(input) {
+            const url = '/analyze?text=' + encodeURIComponent(input);
+            const response = await fetch(url);
+            const data = await response.json();
+            displayLearnResult(data);
+
+            if (data['练习题'] && data['练习题'].length > 0) {
+                currentTopic = data['练习题'][0]['题目'].replace(/[0-9]+\.\s*/, '').trim();
+            } else if (data['学习画像'] && data['学习画像']['检测到的话题']) {
+                currentTopic = data['学习画像']['检测到的话题'][0] || '基础';
+            }
+        }
+
+        async function analyzeCode(code) {
+            const url = '/code?code=' + encodeURIComponent(code);
+            const response = await fetch(url);
+            const data = await response.json();
+            displayCodeResult(data);
+        }
+
+        function displayCodeResult(data) {
+            const resultDiv = document.getElementById('result');
+
+            let errorsHTML = '';
+            if (data['错误列表'] && data['错误列表'].length > 0) {
+                errorsHTML = data['错误列表'].map((err, idx) => `
+                    <div class="error-item">
+                        <div class="error-type">❌ ${err['错误类型']}</div>
+                        <div class="error-line">📍 位置：${err['位置']}</div>
+                        <div class="error-code">${escapeHTML(err['代码片段'])}</div>
+                    </div>
+                `).join('');
+            } else {
+                errorsHTML = '<p style="color:#00b894;">✅ 没有检测到错误，您的代码看起来很棒！</p>';
+            }
+
+            let suggestionsHTML = '';
+            if (data['修改建议'] && data['修改建议'].length > 0) {
+                suggestionsHTML = data['修改建议'].map((s, idx) => `
+                    <div class="suggestion-item">💡 ${escapeHTML(s)}</div>
+                `).join('');
+            }
+
+            resultDiv.innerHTML = `
+                <div class="agent-flow">
+                    <span style="background:#ff6b6b;">CodeAnalysisAgent</span>
+                </div>
+
+                <div class="result-card">
+                    <h3>🔍 代码分析结果 (CodeAnalysisAgent)</h3>
+                    <div class="result-content">
+                        <p><strong>检测到 ${data['错误数量']} 个问题</strong></p>
+                        ${errorsHTML}
+                    </div>
+                </div>
+
+                ${suggestionsHTML ? `
+                <div class="result-card">
+                    <h3>💡 修改建议</h3>
+                    <div class="result-content">${suggestionsHTML}</div>
+                </div>
+                ` : ''}
+
+                <div class="result-card">
+                    <h3>✏️ 在线练习</h3>
+                    <div class="result-content">
+                        <div class="practice-area">
+                            <label>请在这里修改代码：</label>
+                            <textarea id="fixed-code" placeholder="在这里修改代码..."></textarea>
+                            <div class="output-area" id="code-output">运行结果将显示在这里...</div>
+                            <div class="practice-buttons">
+                                <button class="btn btn-run" onclick="runFixedCode()">▶️ 运行代码</button>
+                                <button class="btn btn-similar" onclick="checkAgain()">🔄 重新检测</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            resultDiv.classList.add('show');
+
+            if (data['错误数量'] === 0) {
+                document.getElementById('fixed-code').value = document.getElementById('input-text').value;
+            }
+        }
+
+        async function runFixedCode() {
+            const code = document.getElementById('fixed-code').value;
+            const outputDiv = document.getElementById('code-output');
+
+            outputDiv.textContent = '正在运行...';
+            outputDiv.className = 'output-area';
+
+            try {
+                const response = await fetch('/run?code=' + encodeURIComponent(code), {
+                    method: 'POST'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    let outputText = result.output || '';
+                    if (result.return_value) {
+                        outputText += (outputText ? '\n' : '') + '返回值: ' + result.return_value;
+                    }
+                    outputDiv.textContent = outputText || '(无输出)';
+                    outputDiv.className = 'output-area success';
+                } else {
+                    outputDiv.textContent = result.error;
+                    outputDiv.className = 'output-area error';
+                }
+            } catch (error) {
+                outputDiv.textContent = '执行失败: ' + error.message;
+                outputDiv.className = 'output-area error';
+            }
+        }
+
+        async function checkAgain() {
+            const code = document.getElementById('fixed-code').value;
+            await analyzeCode(code);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+            document.getElementById('submit-btn').disabled = show;
+        }
+
+        function hideResult() {
+            document.getElementById('result').innerHTML = '';
+            document.getElementById('result').classList.remove('show');
+        }
+
+        function displayLearnResult(data) {
+            const resultDiv = document.getElementById('result');
+
+            const profile = data['学习画像'];
+            let profileHTML = `
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <div class="label">用户水平</div>
+                        <div class="value">${profile['用户水平']}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">学习状态</div>
+                        <div class="value">${profile['学习状态']}</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="label">问题类型</div>
+                        <div class="value">${profile['问题类型']}</div>
+                    </div>
+                </div>
+                <div class="topic-tags">
+                    ${profile['检测到的话题'].map(t => `<span class="topic-tag">${t}</span>`).join('')}
+                </div>
+            `;
+
+            let questionsHTML = '';
+            if (data['练习题'] && data['练习题'].length > 0) {
+                questionsHTML = data['练习题'].map((q, idx) => `
+                    <div class="question-item">
+                        <h4>${q['序号']}. ${q['题目']} <small>(${q['难度']})</small></h4>
+                        <div class="meta">📝 ${q['要求']}</div>
+                        <div class="meta">💡 提示：${q['提示']}</div>
+
+                        <div class="practice-area">
+                            <label>✏️ 在线练习 - 请在这里编写代码：</label>
+                            <textarea id="code-${idx}" placeholder="在这里输入你的代码...">${q['参考答案']}</textarea>
+
+                            <div class="output-area" id="output-${idx}">运行结果将显示在这里...</div>
+
+                            <div class="practice-buttons">
+                                <button class="btn btn-run" onclick="runCode(${idx})">▶️ 运行代码</button>
+                                <button class="btn btn-similar" onclick="getSimilar(${idx})">🔄 举一反三</button>
+                                <button class="btn btn-answer" onclick="toggleAnswer('answer-' + ${idx})">📝 查看答案</button>
+                            </div>
+
+                            <div id="answer-${idx}" class="hidden" style="margin-top:10px;">
+                                <strong>参考答案：</strong>
+                                <pre style="background:#f0f0f0;padding:8px;border-radius:4px;margin-top:5px;font-size:12px;">${escapeHTML(q['参考答案'])}</pre>
+                            </div>
+                        </div>
+
+                        <div class="similar-section hidden" id="similar-${idx}">
+                            <div class="loading" id="similar-loading-${idx}">
+                                <div class="loading-spinner"></div>
+                            </div>
+                            <div id="similar-content-${idx}"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            let pathHTML = '';
+            if (data['学习路径'] && data['学习路径']['学习路径']) {
+                const pathData = data['学习路径']['学习路径'];
+                pathHTML = pathData.slice(0, 10).map(p => {
+                    let statusClass = 'not-started';
+                    let statusText = '未学习';
+                    if (p['状态'] === '当前学习') {
+                        statusClass = 'current';
+                        statusText = '当前学习';
+                    } else if (p['状态'] === '建议复习') {
+                        statusClass = 'review';
+                        statusText = '建议复习';
+                    } else if (p['状态'] === '建议优先') {
+                        statusClass = 'priority';
+                        statusText = '建议优先';
+                    }
+                    return `
+                        <div class="path-step">
+                            <div class="stage">${p['阶段']}</div>
+                            <div class="info">
+                                <div class="title">${p['主题']}</div>
+                                <div class="resource">${p['推荐资源']}</div>
+                            </div>
+                            <span class="status ${statusClass}">${statusText}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            resultDiv.innerHTML = `
+                <div class="agent-flow">
+                    <span>ProfileAgent</span>
+                    <span class="arrow">→</span>
+                    <span>TeachingAgent</span>
+                    <span class="arrow">→</span>
+                    <span>QuestionAgent</span>
+                    <span class="arrow">→</span>
+                    <span>PathAgent</span>
+                    <span class="arrow">→</span>
+                    <span>ReviewAgent</span>
+                </div>
+
+                <div class="result-card">
+                    <h3>👤 学习画像 (ProfileAgent)</h3>
+                    <div class="result-content">${profileHTML}</div>
+                </div>
+
+                <div class="result-card">
+                    <h3>📚 知识讲解 (TeachingAgent)</h3>
+                    <div class="result-content">${escapeHTML(data['知识讲解'])}</div>
+                </div>
+
+                ${questionsHTML ? `
+                <div class="result-card">
+                    <h3>✏️ 在线练习 (QuestionAgent)</h3>
+                    <div class="result-content">${questionsHTML}</div>
+                </div>
+                ` : ''}
+
+                ${pathHTML ? `
+                <div class="result-card">
+                    <h3>🛤️ 学习路径 (PathPlanningAgent)</h3>
+                    <div class="result-content">
+                        <p><strong>完成度：</strong>${data['学习路径']['完成度']}</p>
+                        <p><strong>${data['学习路径']['建议']}</strong></p>
+                        ${pathHTML}
+                    </div>
+                </div>
+                ` : ''}
+
+                <div class="result-card">
+                    <h3>💡 学习建议 (ReviewAgent)</h3>
+                    <div class="result-content">${escapeHTML(data['学习建议'])}</div>
+                </div>
+            `;
+
+            resultDiv.classList.add('show');
+        }
+
+        async function runCode(idx) {
+            const code = document.getElementById(`code-${idx}`).value;
+            const outputDiv = document.getElementById(`output-${idx}`);
+
+            outputDiv.textContent = '正在运行...';
+            outputDiv.className = 'output-area';
+
+            try {
+                const response = await fetch('/run?code=' + encodeURIComponent(code), {
+                    method: 'POST'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    let outputText = result.output || '';
+                    if (result.return_value) {
+                        outputText += (outputText ? '\n' : '') + '返回值: ' + result.return_value;
+                    }
+                    outputDiv.textContent = outputText || '(无输出)';
+                    outputDiv.className = 'output-area success';
+                } else {
+                    outputDiv.textContent = result.error;
+                    outputDiv.className = 'output-area error';
+                }
+            } catch (error) {
+                outputDiv.textContent = '执行失败: ' + error.message;
+                outputDiv.className = 'output-area error';
+            }
+        }
+
+        async function getSimilar(idx) {
+            const similarSection = document.getElementById(`similar-${idx}`);
+            if (!similarSection) {
+                alert('请先选择一个练习题');
+                return;
+            }
+
+            similarSection.classList.remove('hidden');
+            const loadingDiv = document.getElementById(`similar-loading-${idx}`);
+            const contentDiv = document.getElementById(`similar-content-${idx}`);
+
+            loadingDiv.classList.add('show');
+            contentDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('/similar?topic=' + encodeURIComponent(currentTopic));
+                const data = await response.json();
+
+                if (data.similar_questions && data.similar_questions.length > 0) {
+                    contentDiv.innerHTML = data.similar_questions.map((q, i) => `
+                        <div class="question-item" style="margin-top:10px;">
+                            <h4>🔄 举一反三 ${i+1}: ${q['题目']}</h4>
+                            <div class="meta">📝 ${q['要求']}</div>
+                            <div class="meta">💡 提示：${q['提示']}</div>
+
+                            <div class="practice-area" style="margin-top:10px;">
+                                <textarea id="similar-code-${idx}-${i}" placeholder="在这里编写代码...">${q['参考答案']}</textarea>
+                                <div class="output-area" id="similar-output-${idx}-${i}">运行结果将显示在这里...</div>
+                                <div class="practice-buttons">
+                                    <button class="btn btn-run" onclick="runSimilarCode(${idx}, ${i})">▶️ 运行</button>
+                                    <button class="btn btn-answer" onclick="toggleAnswer('similar-answer-${idx}-${i}')">📝 答案</button>
+                                </div>
+                                <div id="similar-answer-${idx}-${i}" class="hidden" style="margin-top:10px;">
+                                    <pre style="background:#f0f0f0;padding:8px;border-radius:4px;margin-top:5px;font-size:12px;">${escapeHTML(q['参考答案'])}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    contentDiv.innerHTML = '<p>暂无举一反三题目</p>';
+                }
+            } catch (error) {
+                contentDiv.innerHTML = '<p style="color:red;">获取失败: ' + error.message + '</p>';
+            } finally {
+                loadingDiv.classList.remove('show');
+            }
+        }
+
+        async function runSimilarCode(idx, i) {
+            const code = document.getElementById(`similar-code-${idx}-${i}`).value;
+            const outputDiv = document.getElementById(`similar-output-${idx}-${i}`);
+
+            outputDiv.textContent = '正在运行...';
+            outputDiv.className = 'output-area';
+
+            try {
+                const response = await fetch('/run?code=' + encodeURIComponent(code), {
+                    method: 'POST'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    let outputText = result.output || '';
+                    if (result.return_value) {
+                        outputText += (outputText ? '\n' : '') + '返回值: ' + result.return_value;
+                    }
+                    outputDiv.textContent = outputText || '(无输出)';
+                    outputDiv.className = 'output-area success';
+                } else {
+                    outputDiv.textContent = result.error;
+                    outputDiv.className = 'output-area error';
+                }
+            } catch (error) {
+                outputDiv.textContent = '执行失败: ' + error.message;
+                outputDiv.className = 'output-area error';
+            }
+        }
+
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.toggle('hidden');
+            }
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;')
+                      .replace(/</g, '&lt;')
+                      .replace(/>/g, '&gt;')
+                      .replace(/"/g, '&quot;')
+                      .replace(/'/g, '&#039;');
+        }
+
+        document.getElementById('input-text').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                submitRequest();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - Python智能学习助手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f472b6 100%);
+            --chat-bg: #0f172a;
+            --card-bg: #1e293b;
+            --input-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --hover-bg: #334155;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--chat-bg);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes gradient-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(30,41,59,0.98);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 700;
+            background: var(--bg-gradient);
+            background-size: 200% 200%;
+            animation: gradient-shift 4s ease infinite;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .sidebar-title span { font-size: 26px; }
+
+        .nav-section {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .nav-link-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .nav-link-item:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .nav-link-item.active {
+            background: rgba(99,102,241,0.15);
+            color: var(--primary-color);
+        }
+
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+            margin-top: auto;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--bg-gradient);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 600; font-size: 14px;
+        }
+
+        .username {
+            font-weight: 600; font-size: 12.5px; color: var(--text-primary);
+        }
+
+        .btn-logout {
+            padding: 8px;
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 8px;
+            color: var(--error-color);
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn-logout:hover {
+            background: var(--error-color);
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-header {
+            padding: 20px 24px;
+            background: rgba(30,41,59,0.98);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .main-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .main-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .tab-item {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+
+        .tab-item.active {
+            background: rgba(99,102,241,0.15);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .tab-item:not(.active) {
+            color: var(--text-secondary);
+        }
+
+        .tab-item:not(.active):hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+            animation: slideUp 0.4s ease;
+        }
+
+        /* 学习画像卡片 */
+        .profile-card {
+            display: flex;
+            gap: 24px;
+            padding: 28px;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            background: var(--bg-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            flex-shrink: 0;
+            box-shadow: 0 8px 30px rgba(99,102,241,0.3);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .profile-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(245,158,11,0.15);
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .level-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--warning-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .level-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--warning-color);
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 32px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* 学习画像详情 */
+        .portrait-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .portrait-card {
+            padding: 20px;
+            background: rgba(30,41,59,0.6);
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .portrait-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .portrait-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .portrait-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .portrait-item {
+            padding: 12px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .portrait-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .portrait-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .portrait-item-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .portrait-item-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* 进度条 */
+        .progress-container {
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(30,41,59,0.8);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--bg-gradient);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-container.mini {
+            margin-top: 4px;
+        }
+
+        .progress-container.mini .progress-bar {
+            height: 4px;
+        }
+
+        .portrait-item.small {
+            padding: 8px 10px;
+            margin-bottom: 8px;
+        }
+
+        /* 技能雷达图 */
+        .skills-radar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .radar-container {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+
+        .radar-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .radar-labels {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .radar-labels span {
+            position: absolute;
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            padding: 10px;
+        }
+
+        .chart-bars {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 100px;
+            padding: 0 5px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            margin: 0 3px;
+        }
+
+        .bar-fill {
+            width: 100%;
+            max-width: 24px;
+            background: var(--bg-gradient);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+            min-height: 4px;
+        }
+
+        .bar-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .chart-legend {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 成就徽章 */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+        }
+
+        .achievement-item {
+            padding: 20px;
+            background: rgba(30,41,59,0.6);
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .achievement-item:hover {
+            background: var(--hover-bg);
+            transform: translateY(-4px);
+        }
+
+        .achievement-item.locked {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+
+        .achievement-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .achievement-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .achievement-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* 学习历史 */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: rgba(30,41,59,0.6);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .history-content {
+            flex: 1;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .history-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .history-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* 设置表单 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+        }
+
+        .btn-primary {
+            padding: 12px 24px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+        }
+
+        /* 美化滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #475569, #334155);
+            border-radius: 4px;
+            border: 2px solid rgba(30, 41, 59, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #64748b, #475569);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: rgba(30, 41, 59, 0.4);
+        }
+
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #475569 rgba(30, 41, 59, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <span>🐍</span>
+                    Python学习助手
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <ul class="nav-links">
+                    <li class="nav-link-item" onclick="navigateTo('/learn')">
+                        <span>💬</span> 新对话
+                    </li>
+                    <li class="nav-link-item" onclick="navigateTo('/code')">
+                        <span>💻</span> 代码分析
+                    </li>
+                    <li class="nav-link-item" onclick="navigateTo('/quiz')">
+                        <span>📝</span> 练习题
+                    </li>
+                    <li class="nav-link-item" onclick="navigateTo('/notes')">
+                        <span>📒</span> 学习笔记
+                    </li>
+                    <li class="nav-link-item active" onclick="navigateTo('/profile')">
+                        <span>👤</span> 个人中心
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="username" id="username">用户名</div>
+                    <button class="btn-logout" onclick="logout()">退出</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="main-header">
+                <div>
+                    <div class="main-title">个人中心</div>
+                    <div class="main-subtitle">查看你的学习进度和成就</div>
+                </div>
+                <div class="tabs">
+                    <div class="tab-item active" onclick="switchTab('overview')">学习画像</div>
+                    <div class="tab-item" onclick="switchTab('achievements')">成就徽章</div>
+                    <div class="tab-item" onclick="switchTab('history')">学习历史</div>
+                    <div class="tab-item" onclick="switchTab('settings')">设置</div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- 学习画像 -->
+                <div id="overviewTab" class="tab-content">
+                    <div class="card profile-card">
+                        <div class="profile-avatar" id="profileAvatar">👤</div>
+                        <div class="profile-info">
+                            <div class="profile-name" id="profileName">用户名</div>
+                            <div class="profile-level">
+                                <div class="level-badge" id="levelBadge">L1</div>
+                                <span class="level-text" id="levelText">Python初学者</span>
+                            </div>
+                            <div class="profile-stats">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="totalQuestions">0</div>
+                                    <div class="stat-label">已做题目</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="correctRate">0%</div>
+                                    <div class="stat-label">正确率</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="studyDays">0</div>
+                                    <div class="stat-label">学习天数</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="totalNotes">0</div>
+                                    <div class="stat-label">学习笔记</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portrait-section">
+                        <div class="portrait-card">
+                            <div class="portrait-card-header">
+                                <div class="portrait-card-icon">🎯</div>
+                                <span class="portrait-card-title">学习画像分析</span>
+                            </div>
+                            <div class="portrait-item">
+                                <div class="portrait-item-header">
+                                    <span class="portrait-item-label">用户水平</span>
+                                    <span class="portrait-item-value">初学者</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">距离下一级还需 750 经验</div>
+                            </div>
+                            <div class="portrait-item">
+                                <div class="portrait-item-header">
+                                    <span class="portrait-item-label">学习状态</span>
+                                    <span class="portrait-item-value">学习中</span>
+                                </div>
+                                <div style="font-size: 12px; color: var(--success-color); margin-top: 4px;">📈 最近7天学习活跃 | 连续学习5天</div>
+                            </div>
+                            <div class="portrait-item">
+                                <div class="portrait-item-header">
+                                    <span class="portrait-item-label">感兴趣的话题</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                                    <span style="padding: 4px 10px; background: rgba(99,102,241,0.2); border-radius: 12px; font-size: 11px;">Python基础</span>
+                                    <span style="padding: 4px 10px; background: rgba(99,102,241,0.2); border-radius: 12px; font-size: 11px;">条件判断</span>
+                                    <span style="padding: 4px 10px; background: rgba(99,102,241,0.2); border-radius: 12px; font-size: 11px;">循环结构</span>
+                                    <span style="padding: 4px 10px; background: rgba(99,102,241,0.2); border-radius: 12px; font-size: 11px;">文件操作</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="portrait-card">
+                            <div class="portrait-card-header">
+                                <div class="portrait-card-icon">📊</div>
+                                <span class="portrait-card-title">能力评估</span>
+                            </div>
+                            <div class="skills-radar">
+                                <div class="radar-container">
+                                    <svg viewBox="0 0 200 200" class="radar-svg">
+                                        <polygon points="100,10 190,60 190,140 100,190 10,140 10,60" fill="none" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
+                                        <polygon points="100,30 170,70 170,130 100,170 30,130 30,70" fill="none" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
+                                        <polygon points="100,50 150,80 150,120 100,150 50,120 50,80" fill="none" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
+                                        <polygon points="100,70 130,90 130,110 100,130 70,110 70,90" fill="none" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
+                                        <line x1="100" y1="10" x2="100" y2="190" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
+                                        <line x1="10" y1="60" x2="190" y2="60" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
+                                        <line x1="10" y1="140" x2="190" y2="140" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
+                                        <polygon points="100,25 167.5,62.5 167.5,137.5 100,175 32.5,137.5 32.5,62.5" fill="rgba(99,102,241,0.2)" stroke="#6366f1" stroke-width="2"/>
+                                    </svg>
+                                    <div class="radar-labels">
+                                        <span style="top: 5px; left: 50%; transform: translateX(-50%);">基础语法</span>
+                                        <span style="top: 50%; right: 5px; transform: translateY(-50%);">条件判断</span>
+                                        <span style="bottom: 5px; left: 50%; transform: translateX(-50%);">循环结构</span>
+                                        <span style="top: 50%; left: 5px; transform: translateY(-50%);">函数定义</span>
+                                        <span style="top: 20%; left: 15%;">数据类型</span>
+                                        <span style="top: 20%; right: 15%;">文件操作</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 16px;">
+                                <div class="portrait-item small">
+                                    <div class="portrait-item-header">
+                                        <span class="portrait-item-label">变量与数据类型</span>
+                                        <span class="portrait-item-value">85%</span>
+                                    </div>
+                                    <div class="progress-container mini">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 85%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="portrait-item small">
+                                    <div class="portrait-item-header">
+                                        <span class="portrait-item-label">条件判断</span>
+                                        <span class="portrait-item-value">72%</span>
+                                    </div>
+                                    <div class="progress-container mini">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 72%; background: linear-gradient(90deg, #3b82f6, #60a5fa);"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="portrait-item small">
+                                    <div class="portrait-item-header">
+                                        <span class="portrait-item-label">循环结构</span>
+                                        <span class="portrait-item-value">60%</span>
+                                    </div>
+                                    <div class="progress-container mini">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 60%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="portrait-item small">
+                                    <div class="portrait-item-header">
+                                        <span class="portrait-item-label">函数定义</span>
+                                        <span class="portrait-item-value">45%</span>
+                                    </div>
+                                    <div class="progress-container mini">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 45%; background: linear-gradient(90deg, #ef4444, #f87171);"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="portrait-card">
+                            <div class="portrait-card-header">
+                                <div class="portrait-card-icon">📈</div>
+                                <span class="portrait-card-title">学习趋势</span>
+                            </div>
+                            <div class="chart-container">
+                                <div class="chart-bars">
+                                    <div class="chart-bar">
+                                        <div class="bar-fill" style="height: 40%;"></div>
+                                        <span class="bar-label">周一</span>
+                                    </div>
+                                    <div class="chart-bar">
+                                        <div class="bar-fill" style="height: 65%;"></div>
+                                        <span class="bar-label">周二</span>
+                                    </div>
+                                    <div class="chart-bar">
+                                        <div class="bar-fill" style="height: 50%;"></div>
+                                        <span class="bar-label">周三</span>
+                                    </div>
+                                    <div class="chart-bar">
+                                        <div class="bar-fill" style="height: 80%;"></div>
+                                        <span class="bar-label">周四</span>
+                                    </div>
+                                    <div class="chart-bar">
+                                        <div class="bar-fill" style="height: 70%;"></div>
+                                        <span class="bar-label">周五</span>
+                                    </div>
+                                    <div class="chart-bar">
+                                        <div class="bar-fill" style="height: 90%;"></div>
+                                        <span class="bar-label">周六</span>
+                                    </div>
+                                    <div class="chart-bar">
+                                        <div class="bar-fill" style="height: 85%;"></div>
+                                        <span class="bar-label">周日</span>
+                                    </div>
+                                </div>
+                                <div class="chart-legend">
+                                    <span>本周学习时长趋势</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="portrait-card">
+                            <div class="portrait-card-header">
+                                <div class="portrait-card-icon">💡</div>
+                                <span class="portrait-card-title">学习建议</span>
+                            </div>
+                            <div style="padding: 12px; background: rgba(245,158,11,0.1); border-radius: 10px; margin-bottom: 10px;">
+                                <div style="font-size: 13px; font-weight: 600; color: var(--warning-color); margin-bottom: 6px;">📌 重点提升</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">建议加强函数定义和面向对象编程的学习，这是进阶学习的基础。</div>
+                            </div>
+                            <div style="padding: 12px; background: rgba(16,185,129,0.1); border-radius: 10px; margin-bottom: 10px;">
+                                <div style="font-size: 13px; font-weight: 600; color: var(--success-color); margin-bottom: 6px;">✨ 学习亮点</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">变量与数据类型掌握较好，基础扎实，继续保持！</div>
+                            </div>
+                            <div style="padding: 12px; background: rgba(99,102,241,0.1); border-radius: 10px;">
+                                <div style="font-size: 13px; font-weight: 600; color: var(--primary-color); margin-bottom: 6px;">📚 推荐学习</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">建议学习函数参数、返回值和递归调用，完成相关练习题巩固知识。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成就徽章 -->
+                <div id="achievementsTab" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <div>
+                                <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary);">成就徽章</h3>
+                                <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">完成学习任务，解锁专属徽章</p>
+                            </div>
+                            <div style="padding: 8px 16px; background: rgba(99,102,241,0.15); border-radius: 20px;">
+                                <span style="font-size: 14px; font-weight: 600; color: var(--primary-color);">5/12</span>
+                                <span style="font-size: 12px; color: var(--text-secondary); margin-left: 4px;">已解锁</span>
+                            </div>
+                        </div>
+
+                        <div class="achievements-grid">
+                            <div class="achievement-item">
+                                <div class="achievement-icon">🌟</div>
+                                <div class="achievement-name">初出茅庐</div>
+                                <div class="achievement-desc">完成第一道练习题</div>
+                            </div>
+                            <div class="achievement-item">
+                                <div class="achievement-icon">📚</div>
+                                <div class="achievement-name">勤学不倦</div>
+                                <div class="achievement-desc">连续学习7天</div>
+                            </div>
+                            <div class="achievement-item">
+                                <div class="achievement-icon">🎯</div>
+                                <div class="achievement-name">百发百中</div>
+                                <div class="achievement-desc">连续答对10题</div>
+                            </div>
+                            <div class="achievement-item">
+                                <div class="achievement-icon">✍️</div>
+                                <div class="achievement-name">笔记达人</div>
+                                <div class="achievement-desc">创建5篇学习笔记</div>
+                            </div>
+                            <div class="achievement-item">
+                                <div class="achievement-icon">💯</div>
+                                <div class="achievement-name">满分学霸</div>
+                                <div class="achievement-desc">获得一次满分</div>
+                            </div>
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">🔥</div>
+                                <div class="achievement-name">代码大师</div>
+                                <div class="achievement-desc">完成100道练习题</div>
+                            </div>
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">🏆</div>
+                                <div class="achievement-name">学习之星</div>
+                                <div class="achievement-desc">连续学习30天</div>
+                            </div>
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">💎</div>
+                                <div class="achievement-name">Python专家</div>
+                                <div class="achievement-desc">掌握所有知识点</div>
+                            </div>
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">🚀</div>
+                                <div class="achievement-name">极速进步</div>
+                                <div class="achievement-desc">一周内等级提升3级</div>
+                            </div>
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">📖</div>
+                                <div class="achievement-name">知识渊博</div>
+                                <div class="achievement-desc">完成所有学习路径</div>
+                            </div>
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">🎨</div>
+                                <div class="achievement-name">代码艺术家</div>
+                                <div class="achievement-desc">代码分析获得满分评价</div>
+                            </div>
+                            <div class="achievement-item locked">
+                                <div class="achievement-icon">👑</div>
+                                <div class="achievement-name">终极学霸</div>
+                                <div class="achievement-desc">解锁所有徽章</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 学习历史 -->
+                <div id="historyTab" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 20px;">学习历史</h3>
+                        
+                        <div class="history-list">
+                            <div class="history-item">
+                                <div class="history-icon">📝</div>
+                                <div class="history-content">
+                                    <div class="history-title">完成练习题：Python基础</div>
+                                    <div class="history-desc">答对8题，正确率80%</div>
+                                </div>
+                                <div class="history-time">今天 14:30</div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon">💻</div>
+                                <div class="history-content">
+                                    <div class="history-title">代码分析</div>
+                                    <div class="history-desc">分析了1段代码，发现2个问题</div>
+                                </div>
+                                <div class="history-time">今天 13:15</div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon">📒</div>
+                                <div class="history-content">
+                                    <div class="history-title">创建学习笔记</div>
+                                    <div class="history-desc">《Python变量与数据类型》</div>
+                                </div>
+                                <div class="history-time">今天 10:20</div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon">📝</div>
+                                <div class="history-content">
+                                    <div class="history-title">完成练习题：条件判断</div>
+                                    <div class="history-desc">答对4题，正确率80%</div>
+                                </div>
+                                <div class="history-time">昨天 16:45</div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon">💬</div>
+                                <div class="history-content">
+                                    <div class="history-title">学习对话</div>
+                                    <div class="history-desc">询问了关于循环结构的问题</div>
+                                </div>
+                                <div class="history-time">昨天 15:00</div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon">📝</div>
+                                <div class="history-content">
+                                    <div class="history-title">完成练习题：循环结构</div>
+                                    <div class="history-desc">答对5题，正确率83%</div>
+                                </div>
+                                <div class="history-time">前天 11:30</div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon">✍️</div>
+                                <div class="history-content">
+                                    <div class="history-title">更新学习笔记</div>
+                                    <div class="history-desc">《条件判断语句》</div>
+                                </div>
+                                <div class="history-time">前天 09:15</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 设置 -->
+                <div id="settingsTab" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 20px;">账户设置</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">用户名</label>
+                            <input type="text" class="form-input" id="settingsUsername" placeholder="输入用户名">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" class="form-input" id="settingsEmail" placeholder="输入邮箱">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">新密码</label>
+                            <input type="password" class="form-input" id="settingsPassword" placeholder="输入新密码">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">确认密码</label>
+                            <input type="password" class="form-input" id="settingsConfirmPassword" placeholder="确认新密码">
+                        </div>
+
+                        <button class="btn-primary" onclick="saveSettings()">
+                            <span>💾</span> 保存设置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/api/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const user = await response.json();
+                    document.getElementById('username').textContent = user.username;
+                    document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+                    document.getElementById('profileName').textContent = user.username;
+                    document.getElementById('profileAvatar').textContent = user.username.charAt(0).toUpperCase();
+                    document.getElementById('settingsUsername').value = user.username;
+                    document.getElementById('settingsEmail').value = user.email || '';
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+
+        function navigateTo(url) {
+            window.location.href = url;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-item').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+            
+            const tabIndex = ['overview', 'achievements', 'history', 'settings'].indexOf(tabName) + 1;
+            document.querySelector(`.tab-item:nth-child(${tabIndex})`).classList.add('active');
+            document.getElementById(`${tabName}Tab`).style.display = 'block';
+        }
+
+        function saveSettings() {
+            const username = document.getElementById('settingsUsername').value;
+            const email = document.getElementById('settingsEmail').value;
+            const password = document.getElementById('settingsPassword').value;
+            const confirmPassword = document.getElementById('settingsConfirmPassword').value;
+
+            if (password && password !== confirmPassword) {
+                alert('两次输入的密码不一致');
+                return;
+            }
+
+            alert('设置已保存！');
+        }
+
+        loadUserInfo();
+    </script>
+</body>
+</html>
