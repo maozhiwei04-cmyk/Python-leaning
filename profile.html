@@ -597,7 +597,161 @@
 
         .form-input:focus {
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .study-time-form {
+            max-width: 700px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 12px 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: rgba(30,41,59,0.6);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .study-time-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .study-time-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: rgba(30,41,59,0.6);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .study-time-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .study-time-info {
+            flex: 1;
+        }
+
+        .study-time-date {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .study-time-duration {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .study-time-note {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+            max-width: 400px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .study-time-delete {
+            padding: 8px 12px;
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            border-radius: 8px;
+            color: var(--error-color);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .study-time-delete:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
         }
 
         .btn-primary {
@@ -703,6 +857,7 @@
                     <div class="tab-item active" onclick="switchTab('overview')">学习画像</div>
                     <div class="tab-item" onclick="switchTab('achievements')">成就徽章</div>
                     <div class="tab-item" onclick="switchTab('history')">学习历史</div>
+                    <div class="tab-item" onclick="switchTab('studyTime')">学习时间</div>
                     <div class="tab-item" onclick="switchTab('settings')">设置</div>
                 </div>
             </div>
@@ -1060,6 +1215,80 @@
                     </div>
                 </div>
 
+                <!-- 学习时间记录 -->
+                <div id="studyTimeTab" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📅 学习时间记录</h3>
+                            <p>记录每天的学习时长</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="study-time-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="studyDate">日期</label>
+                                        <input type="date" id="studyDate" max="" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="startTime">开始时间</label>
+                                        <input type="time" id="startTime" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="endTime">结束时间</label>
+                                        <input type="time" id="endTime" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="studyNote">学习内容备注（可选）</label>
+                                    <textarea id="studyNote" rows="2" placeholder="记录今天学习了什么..."></textarea>
+                                </div>
+                                <button class="btn-primary" onclick="addStudyTime()">
+                                    <span>➕</span> 添加记录
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📊 学习时间统计</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon">⏰</div>
+                                    <div class="stat-value" id="totalStudyHours">0</div>
+                                    <div class="stat-label">总学习时长（小时）</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon">📅</div>
+                                    <div class="stat-value" id="recordDays">0</div>
+                                    <div class="stat-label">记录天数</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon">📈</div>
+                                    <div class="stat-value" id="avgDailyHours">0</div>
+                                    <div class="stat-label">日均学习时长</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📋 学习时间记录列表</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="studyTimeList" class="study-time-list">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📝</div>
+                                    <p>暂无学习时间记录</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 设置 -->
                 <div id="settingsTab" class="tab-content" style="display: none;">
                     <div class="card">
@@ -1133,9 +1362,13 @@
             document.querySelectorAll('.tab-item').forEach(tab => tab.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
             
-            const tabIndex = ['overview', 'achievements', 'history', 'settings'].indexOf(tabName) + 1;
+            const tabIndex = ['overview', 'achievements', 'history', 'studyTime', 'settings'].indexOf(tabName) + 1;
             document.querySelector(`.tab-item:nth-child(${tabIndex})`).classList.add('active');
             document.getElementById(`${tabName}Tab`).style.display = 'block';
+            
+            if (tabName === 'studyTime') {
+                loadStudyTimeRecords();
+            }
         }
 
         function saveSettings() {
@@ -1153,6 +1386,140 @@
         }
 
         loadUserInfo();
+        initStudyTime();
     </script>
 </body>
 </html>
+
+<script>
+    function initStudyTime() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('studyDate').max = today;
+        document.getElementById('studyDate').value = today;
+    }
+
+    function loadStudyTimeRecords() {
+        const records = JSON.parse(localStorage.getItem('studyTimeRecords') || '[]');
+        renderStudyTimeList(records);
+        calculateStats(records);
+    }
+
+    function addStudyTime() {
+        const date = document.getElementById('studyDate').value;
+        const startTime = document.getElementById('startTime').value;
+        const endTime = document.getElementById('endTime').value;
+        const note = document.getElementById('studyNote').value.trim();
+
+        if (!date || !startTime || !endTime) {
+            alert('请填写完整的日期和时间！');
+            return;
+        }
+
+        const today = new Date().toISOString().split('T')[0];
+        if (date > today) {
+            alert('不能添加未来日期的记录！');
+            return;
+        }
+
+        const startDateTime = new Date(`${date}T${startTime}`);
+        const endDateTime = new Date(`${date}T${endTime}`);
+
+        if (endDateTime <= startDateTime) {
+            alert('结束时间必须晚于开始时间！');
+            return;
+        }
+
+        if (date === today) {
+            const now = new Date();
+            if (endDateTime > now) {
+                alert('当天的结束时间不能晚于当前时间！');
+                return;
+            }
+        }
+
+        const duration = Math.round((endDateTime - startDateTime) / (1000 * 60));
+        const record = {
+            id: Date.now(),
+            date: date,
+            startTime: startTime,
+            endTime: endTime,
+            duration: duration,
+            note: note,
+            createdAt: new Date().toISOString()
+        };
+
+        const records = JSON.parse(localStorage.getItem('studyTimeRecords') || '[]');
+        records.unshift(record);
+        localStorage.setItem('studyTimeRecords', JSON.stringify(records));
+
+        document.getElementById('studyNote').value = '';
+
+        renderStudyTimeList(records);
+        calculateStats(records);
+
+        alert('学习时间记录添加成功！');
+    }
+
+    function deleteStudyTimeRecord(id) {
+        if (!confirm('确定要删除这条记录吗？')) {
+            return;
+        }
+
+        let records = JSON.parse(localStorage.getItem('studyTimeRecords') || '[]');
+        records = records.filter(r => r.id !== id);
+        localStorage.setItem('studyTimeRecords', JSON.stringify(records));
+
+        renderStudyTimeList(records);
+        calculateStats(records);
+    }
+
+    function renderStudyTimeList(records) {
+        const listContainer = document.getElementById('studyTimeList');
+
+        if (records.length === 0) {
+            listContainer.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <p>暂无学习时间记录</p>
+                </div>
+            `;
+            return;
+        }
+
+        listContainer.innerHTML = records.map(record => {
+            const hours = Math.floor(record.duration / 60);
+            const minutes = record.duration % 60;
+            const durationText = hours > 0 ? `${hours}小时${minutes}分钟` : `${minutes}分钟`;
+            
+            return `
+                <div class="study-time-item">
+                    <div class="study-time-info">
+                        <div class="study-time-date">📅 ${record.date}</div>
+                        <div class="study-time-duration">⏰ ${record.startTime} - ${record.endTime} (${durationText})</div>
+                        ${record.note ? `<div class="study-time-note">📝 ${record.note}</div>` : ''}
+                    </div>
+                    <button class="study-time-delete" onclick="deleteStudyTimeRecord(${record.id})">删除</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function calculateStats(records) {
+        if (records.length === 0) {
+            document.getElementById('totalStudyHours').textContent = '0';
+            document.getElementById('recordDays').textContent = '0';
+            document.getElementById('avgDailyHours').textContent = '0';
+            return;
+        }
+
+        const totalMinutes = records.reduce((sum, r) => sum + r.duration, 0);
+        const totalHours = (totalMinutes / 60).toFixed(1);
+        
+        const uniqueDays = new Set(records.map(r => r.date)).size;
+        const avgHours = (totalMinutes / 60 / uniqueDays).toFixed(1);
+
+        document.getElementById('totalStudyHours').textContent = totalHours;
+        document.getElementById('recordDays').textContent = uniqueDays;
+        document.getElementById('avgDailyHours').textContent = avgHours;
+    }
+</script>

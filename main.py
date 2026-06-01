@@ -642,6 +642,10 @@ class ProfileAgent(BaseAgent):
             "分析理由": ai_result.get("分析理由", "")
         }
         
+        print(f"ProfileAgent: 用户输入='{text}'")
+        print(f"ProfileAgent: AI原始响应='{ai_response[:100]}...'")
+        print(f"ProfileAgent: 识别到的话题={profile['检测到的话题']}")
+        
         return profile
 
 # =============================================================================
@@ -664,21 +668,26 @@ class TeachingAgent(BaseAgent):
         """根据学习画像生成教学内容"""
         topic = profile.get("检测到的话题", ["Python基础"])[0]
         level = profile.get("用户水平", "初学者")
+        user_input = profile.get("用户输入", "")
+        
+        print(f"TeachingAgent: 收到profile，用户输入='{user_input}'")
+        print(f"TeachingAgent: 识别到的topic={topic}, level={level}")
         
         system_prompt = f"""你是一个专业的Python教师。请针对"{topic}"这个知识点，为{level}水平的学习者提供：
 1. 知识点概念解释（通俗易懂）
-2. 语法详解
+2. 语法详解（如果适用）
 3. 3-5个由浅入深的示例代码
 4. 常见错误和注意事项
 5. 实际应用场景
 
 请用中文回答，格式清晰，代码要有详细注释。"""
         
-        prompt = f"用户想学习：{topic}\n用户水平：{level}\n请提供完整的知识讲解。"
+        prompt = f"用户问题：{user_input}\n用户想学习：{topic}\n用户水平：{level}\n请提供完整的知识讲解。"
         
-        print(f"TeachingAgent: 开始调用AI，topic={topic}, level={level}")
+        print(f"TeachingAgent: 开始调用AI，prompt={prompt[:50]}...")
         content = await call_spark_api(prompt, system_prompt)
         print(f"TeachingAgent: AI返回内容长度={len(content) if content else 0}")
+        print(f"TeachingAgent: AI返回内容预览='{content[:100]}...'")
         
         if not content:
             # 备用内容
@@ -1461,6 +1470,34 @@ async def analyze_code(
     """分析Python代码"""
     result = await coordinator.analyze_code(code)
     return result
+
+@app.post("/api/code/explain")
+async def explain_code(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """解释Python代码"""
+    code = request.get("code", "")
+    if not code.strip():
+        return {"error": "请输入代码"}
+    
+    system_prompt = """你是一个专业的Python代码解释器。请详细解释以下代码的功能和执行过程：
+1. 整体功能概述
+2. 逐行解释（关键代码行）
+3. 变量的作用
+4. 函数的作用和参数
+5. 执行流程
+6. 输出结果说明
+
+请用中文回答，通俗易懂，适合初学者理解。"""
+    
+    prompt = f"请解释这段Python代码：\n\n```python\n{code}\n```"
+    
+    print(f"正在解释代码，长度={len(code)}")
+    explanation = await call_spark_api(prompt, system_prompt)
+    print(f"代码解释完成，长度={len(explanation)}")
+    
+    return {"explanation": explanation}
 
 @app.post("/api/code/run")
 async def run_code(

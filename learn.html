@@ -851,23 +851,24 @@
             container.scrollTop = container.scrollHeight;
 
             try {
-                const response = await fetch('/api/chat', {
+                const response = await fetch('/api/learn', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
-                    body: JSON.stringify({ message: message })
+                    body: JSON.stringify({ text: message })
                 });
 
                 if (response.ok) {
                     const data = await response.json();
-                    const botMessage = data.response || getDefaultResponse(message);
+                    const botMessage = data.teaching_content || data.response || getDefaultResponse(message);
                     conv.messages.push({ role: 'bot', content: botMessage });
                 } else {
                     conv.messages.push({ role: 'bot', content: getDefaultResponse(message) });
                 }
             } catch (error) {
+                console.error('API调用失败:', error);
                 conv.messages.push({ role: 'bot', content: getDefaultResponse(message) });
             }
 

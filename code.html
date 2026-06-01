@@ -448,6 +448,122 @@
             transform: none;
         }
 
+        .btn-secondary {
+            padding: 12px 24px;
+            background: rgba(51,65,85,0.8);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--hover-bg);
+            border-color: var(--primary-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .output-section {
+            margin-top: 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .output-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .output-content {
+            padding: 16px;
+            min-height: 100px;
+        }
+
+        .output-success {
+            display: flex;
+            gap: 12px;
+        }
+
+        .output-error {
+            display: flex;
+            gap: 12px;
+        }
+
+        .output-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .output-text {
+            flex: 1;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 0;
+        }
+
+        .explanation-section {
+            margin-top: 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .explanation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .explanation-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .explanation-content {
+            padding: 16px;
+            min-height: 100px;
+        }
+
+        .explanation-text {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
         .analysis-results {
             margin-top: 20px;
         }
@@ -842,9 +958,37 @@
                             </div>
                         </div>
 
-                        <button class="btn-primary" onclick="analyzeCode()">
-                            <span>🔍</span> 分析代码
-                        </button>
+                        <div class="action-buttons">
+                            <button class="btn-primary" onclick="analyzeCode()">
+                                <span>🔍</span> 分析代码
+                            </button>
+                            <button class="btn-secondary" onclick="runCode()">
+                                <span>▶️</span> 运行代码
+                            </button>
+                            <button class="btn-secondary" onclick="explainCode()">
+                                <span>📝</span> 解释代码
+                            </button>
+                        </div>
+
+                        <!-- 代码运行输出区域 -->
+                        <div class="output-section" id="outputSection" style="display: none;">
+                            <div class="output-header">
+                                <span class="output-label">运行结果</span>
+                                <button class="code-action-btn" onclick="clearOutput()">清空输出</button>
+                            </div>
+                            <div class="output-content" id="outputContent">
+                            </div>
+                        </div>
+
+                        <!-- 代码解释输出区域 -->
+                        <div class="explanation-section" id="explanationSection" style="display: none;">
+                            <div class="explanation-header">
+                                <span class="explanation-label">代码解释</span>
+                                <button class="code-action-btn" onclick="clearExplanation()">清空解释</button>
+                            </div>
+                            <div class="explanation-content" id="explanationContent">
+                            </div>
+                        </div>
 
                         <div class="analysis-results" id="analysisResults">
                         </div>
@@ -1077,6 +1221,125 @@ slow_function()`
         function clearCode() {
             document.getElementById('codeInput').value = '';
             document.getElementById('analysisResults').innerHTML = '';
+        }
+
+        async function runCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            
+            if (!code) {
+                alert('请输入代码');
+                return;
+            }
+
+            const outputSection = document.getElementById('outputSection');
+            const outputContent = document.getElementById('outputContent');
+            
+            outputSection.style.display = 'block';
+            outputContent.innerHTML = `
+                <div class="loading-indicator">
+                    <div class="loading-spinner"></div>
+                    <span class="loading-text">正在运行代码...</span>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/code/run', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    outputContent.innerHTML = `
+                        <div class="output-success">
+                            <div class="output-icon">✅</div>
+                            <pre class="output-text">${escapeHtml(result.output)}</pre>
+                        </div>
+                    `;
+                } else {
+                    outputContent.innerHTML = `
+                        <div class="output-error">
+                            <div class="output-icon">❌</div>
+                            <pre class="output-text">${escapeHtml(result.error)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                outputContent.innerHTML = `
+                    <div class="output-error">
+                        <div class="output-icon">❌</div>
+                        <pre class="output-text">运行代码时出错: ${error.message}</pre>
+                    </div>
+                `;
+            }
+        }
+
+        function clearOutput() {
+            document.getElementById('outputSection').style.display = 'none';
+            document.getElementById('outputContent').innerHTML = '';
+        }
+
+        function clearExplanation() {
+            document.getElementById('explanationSection').style.display = 'none';
+            document.getElementById('explanationContent').innerHTML = '';
+        }
+
+        async function explainCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            
+            if (!code) {
+                alert('请输入代码');
+                return;
+            }
+
+            const explanationSection = document.getElementById('explanationSection');
+            const explanationContent = document.getElementById('explanationContent');
+            
+            explanationSection.style.display = 'block';
+            explanationContent.innerHTML = `
+                <div class="loading-indicator">
+                    <div class="loading-spinner"></div>
+                    <span class="loading-text">正在解释代码...</span>
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/code/explain', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+
+                const result = await response.json();
+                
+                if (result.explanation) {
+                    explanationContent.innerHTML = `
+                        <div class="explanation-text">${result.explanation}</div>
+                    `;
+                } else {
+                    explanationContent.innerHTML = `
+                        <div class="output-error">
+                            <div class="output-icon">❌</div>
+                            <pre class="output-text">无法解释代码: ${result.error || '未知错误'}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                explanationContent.innerHTML = `
+                    <div class="output-error">
+                        <div class="output-icon">❌</div>
+                        <pre class="output-text">解释代码时出错: ${error.message}</pre>
+                    </div>
+                `;
+            }
         }
 
         async function analyzeCode() {
