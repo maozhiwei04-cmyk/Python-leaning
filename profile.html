@@ -804,6 +804,124 @@
             scrollbar-width: thin;
             scrollbar-color: #475569 rgba(30, 41, 59, 0.4);
         }
+
+        /* 主题选择器样式 */
+        .theme-options {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .theme-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: rgba(30,41,59,0.6);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 100px;
+        }
+
+        .theme-option:hover {
+            background: var(--hover-bg);
+            border-color: var(--primary-color);
+        }
+
+        .theme-option.active {
+            border-color: var(--primary-color);
+            background: rgba(99,102,241,0.15);
+        }
+
+        .theme-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .dark-preview {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+        }
+
+        .light-preview {
+            background: linear-gradient(135deg, #ffffff, #f1f5f9);
+            border-color: rgba(0,0,0,0.1);
+        }
+
+        .blue-preview {
+            background: linear-gradient(135deg, #0c4a6e, #164e63);
+        }
+
+        .green-preview {
+            background: linear-gradient(135deg, #14532d, #166534);
+        }
+
+        .theme-option span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .theme-option.active span {
+            color: var(--primary-color);
+        }
+
+        /* 浅色主题变量 */
+        :root[data-theme="light"] {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f472b6 100%);
+            --chat-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --input-bg: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --hover-bg: #f1f5f9;
+        }
+
+        /* 蓝色主题变量 */
+        :root[data-theme="blue"] {
+            --primary-color: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #0c4a6e 0%, #164e63 50%, #1e3a5f 100%);
+            --chat-bg: #0f172a;
+            --card-bg: #0c4a6e;
+            --input-bg: #164e63;
+            --text-primary: #f0f9ff;
+            --text-secondary: #7dd3fc;
+            --border-color: #0891b2;
+            --hover-bg: #1e3a5f;
+        }
+
+        /* 绿色主题变量 */
+        :root[data-theme="green"] {
+            --primary-color: #22c55e;
+            --primary-dark: #16a34a;
+            --secondary-color: #10b981;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #14532d 0%, #166534 50%, #15803d 100%);
+            --chat-bg: #0f172a;
+            --card-bg: #14532d;
+            --input-bg: #166534;
+            --text-primary: #f0fdf4;
+            --text-secondary: #86efac;
+            --border-color: #15803d;
+            --hover-bg: #15803d;
+        }
     </style>
 </head>
 <body>
@@ -1318,6 +1436,32 @@
                             <span>💾</span> 保存设置
                         </button>
                     </div>
+
+                    <div class="card">
+                        <h3 style="font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 20px;">主题设置</h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">选择主题</label>
+                            <div class="theme-options">
+                                <button class="theme-option active" data-theme="dark" onclick="changeTheme('dark')">
+                                    <div class="theme-preview dark-preview"></div>
+                                    <span>深色主题</span>
+                                </button>
+                                <button class="theme-option" data-theme="light" onclick="changeTheme('light')">
+                                    <div class="theme-preview light-preview"></div>
+                                    <span>浅色主题</span>
+                                </button>
+                                <button class="theme-option" data-theme="blue" onclick="changeTheme('blue')">
+                                    <div class="theme-preview blue-preview"></div>
+                                    <span>蓝色主题</span>
+                                </button>
+                                <button class="theme-option" data-theme="green" onclick="changeTheme('green')">
+                                    <div class="theme-preview green-preview"></div>
+                                    <span>绿色主题</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
@@ -1343,9 +1487,163 @@
                     document.getElementById('profileAvatar').textContent = user.username.charAt(0).toUpperCase();
                     document.getElementById('settingsUsername').value = user.username;
                     document.getElementById('settingsEmail').value = user.email || '';
+                    
+                    // 更新学习画像数据
+                    document.getElementById('levelBadge').textContent = getLevelBadge(user.learning_level);
+                    document.getElementById('levelText').textContent = user.learning_level;
+                    document.getElementById('totalQuestions').textContent = user.completed_exercises;
+                    document.getElementById('studyDays').textContent = calculateStudyDays(user.created_at);
                 }
             } catch (error) {
                 console.error('获取用户信息失败:', error);
+            }
+        }
+
+        async function loadProfileStatistics() {
+            try {
+                const response = await fetch('/api/statistics', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const stats = await response.json();
+                    updateProfileWithStats(stats);
+                }
+            } catch (error) {
+                console.error('获取统计数据失败:', error);
+            }
+        }
+
+        async function loadLearningProgress() {
+            try {
+                const response = await fetch('/api/progress', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    updateSkillsDisplay(data.progress);
+                }
+            } catch (error) {
+                console.error('获取学习进度失败:', error);
+            }
+        }
+
+        function getLevelBadge(level) {
+            const levelMap = {
+                '初学者': 'L0',
+                '入门': 'L1',
+                '初级': 'L2',
+                '中级': 'L3',
+                '高级': 'L4',
+                '专家': 'L5',
+                '大师': 'L6'
+            };
+            return levelMap[level] || 'L0';
+        }
+
+        function calculateStudyDays(createdAt) {
+            if (!createdAt) return 0;
+            const created = new Date(createdAt);
+            const now = new Date();
+            const diffTime = Math.abs(now - created);
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        function updateProfileWithStats(stats) {
+            // 更新统计数据
+            document.getElementById('totalQuestions').textContent = stats.code_submissions || 0;
+            document.getElementById('totalNotes').textContent = stats.notes_count || 0;
+            
+            // 计算正确率
+            if (stats.code_submissions > 0) {
+                const rate = Math.round((stats.correct_submissions / stats.code_submissions) * 100);
+                document.getElementById('correctRate').textContent = rate + '%';
+            }
+            
+            // 更新能力评估
+            updateSkillsBasedOnStats(stats);
+        }
+
+        function updateSkillsBasedOnStats(stats) {
+            // 根据统计数据动态更新能力评估
+            const masteryRate = stats.mastered_topics || 0;
+            const totalTopics = 30;
+            
+            // 更新雷达图数据
+            const skills = [
+                { name: '基础语法', value: Math.min(100, masteryRate * 3) },
+                { name: '数据类型', value: Math.min(100, (stats.correct_submissions || 0) * 2) },
+                { name: '条件判断', value: Math.min(100, masteryRate * 2.5) },
+                { name: '循环结构', value: Math.min(100, (stats.code_submissions || 0)) },
+                { name: '函数定义', value: Math.min(80, masteryRate * 2) },
+                { name: '文件操作', value: Math.min(60, masteryRate) }
+            ];
+            
+            updateSkillProgress(skills);
+        }
+
+        function updateSkillsDisplay(progressList) {
+            // 根据学习进度更新技能显示
+            const skillMapping = {
+                '变量与数据类型': '基础语法',
+                '运算符': '基础语法',
+                '条件语句': '条件判断',
+                'for循环': '循环结构',
+                'while循环': '循环结构',
+                '函数定义与调用': '函数定义',
+                '文件读写': '文件操作'
+            };
+            
+            const skillTotals = {};
+            const skillCounts = {};
+            
+            progressList.forEach(item => {
+                const skillName = skillMapping[item.topic] || item.topic;
+                skillTotals[skillName] = (skillTotals[skillName] || 0) + item.progress;
+                skillCounts[skillName] = (skillCounts[skillName] || 0) + 1;
+            });
+            
+            const skills = Object.keys(skillTotals).map(name => ({
+                name: name,
+                value: Math.round(skillTotals[name] / skillCounts[name])
+            }));
+            
+            updateSkillProgress(skills);
+        }
+
+        function updateSkillProgress(skills) {
+            // 更新技能进度条
+            const skillElements = document.querySelectorAll('.portrait-item.small');
+            skillElements.forEach((el, index) => {
+                if (skills[index]) {
+                    const label = el.querySelector('.portrait-item-label');
+                    const value = el.querySelector('.portrait-item-value');
+                    const fill = el.querySelector('.progress-fill');
+                    
+                    if (label) label.textContent = skills[index].name;
+                    if (value) value.textContent = skills[index].value + '%';
+                    if (fill) fill.style.width = skills[index].value + '%';
+                }
+            });
+            
+            // 更新雷达图
+            updateRadarChart(skills);
+        }
+
+        function updateRadarChart(skills) {
+            // 更新雷达图多边形点
+            const center = 100;
+            const maxRadius = 80;
+            const points = skills.map((skill, i) => {
+                const angle = (Math.PI * 2 * i) / skills.length - Math.PI / 2;
+                const radius = (skill.value / 100) * maxRadius;
+                const x = center + radius * Math.cos(angle);
+                const y = center + radius * Math.sin(angle);
+                return `${x},${y}`;
+            }).join(' ');
+            
+            const polygon = document.querySelector('.radar-svg polygon:last-of-type');
+            if (polygon) {
+                polygon.setAttribute('points', points);
             }
         }
 
@@ -1385,8 +1683,33 @@
             alert('设置已保存！');
         }
 
+        function changeTheme(theme) {
+            // 更新主题选择器状态
+            document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
+            document.querySelector(`.theme-option[data-theme="${theme}"]`).classList.add('active');
+            
+            // 设置主题
+            const root = document.documentElement;
+            if (theme === 'dark') {
+                root.removeAttribute('data-theme');
+            } else {
+                root.setAttribute('data-theme', theme);
+            }
+            
+            // 保存主题到本地存储
+            localStorage.setItem('theme', theme);
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            changeTheme(savedTheme);
+        }
+
         loadUserInfo();
+        loadProfileStatistics();
+        loadLearningProgress();
         initStudyTime();
+        initTheme();
     </script>
 </body>
 </html>

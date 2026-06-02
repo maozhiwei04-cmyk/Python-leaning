@@ -45,6 +45,7 @@
             border-right: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
         }
 
         .sidebar-header {
@@ -99,23 +100,25 @@
         }
 
         .nav-link-item.active {
-            background: rgba(99,102,241,0.15);
-            color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
         }
 
         .topics-section {
-            padding: 12px;
             flex: 1;
+            padding: 16px 12px;
             overflow-y: auto;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .topics-title {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             color: var(--text-secondary);
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom: 12px;
+            padding: 0 8px;
         }
 
         .topic-item {
@@ -123,35 +126,203 @@
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.25s;
-            border: 1px solid transparent;
-            margin-bottom: 6px;
             font-size: 13px;
-            color: var(--text-primary);
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .topic-item:hover {
             background: var(--hover-bg);
+            color: var(--text-primary);
         }
 
         .topic-item.active {
-            background: rgba(99,102,241,0.15);
-            border-color: var(--primary-color);
-        }
-
-        .topic-item.completed {
-            border-color: var(--success-color);
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-color);
+            border: 1px solid rgba(99, 102, 241, 0.3);
         }
 
         .topic-progress {
             font-size: 11px;
             color: var(--text-secondary);
-            margin-top: 4px;
+        }
+
+        .history-section {
+            padding: 12px;
+        }
+
+        .history-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding: 0 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-title:hover {
+            color: var(--text-primary);
+        }
+
+        .toggle-icon {
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+
+        .history-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s;
+        }
+
+        .generator-section,
+        .exam-section {
+            padding: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .generator-section-title,
+        .exam-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            padding: 0 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .generator-section-title:hover,
+        .exam-section-title:hover {
+            color: var(--text-primary);
+        }
+
+        .generator-section-content,
+        .exam-section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s, padding 0.3s;
+            padding: 0 8px;
+        }
+
+        .generator-section-content.expanded,
+        .exam-section-content.expanded {
+            max-height: 400px;
+            padding: 0 8px 8px 8px;
+        }
+
+        .generator-section-content .topic-input,
+        .exam-section-content .topic-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 13px;
+            outline: none;
+            margin-bottom: 8px;
+        }
+
+        .generator-section-content .input-row,
+        .exam-section-content .input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .generator-section-content select,
+        .exam-section-content select {
+            flex: 1;
+            padding: 8px 10px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 12px;
+            outline: none;
+        }
+
+        .generator-section-content .btn-primary,
+        .exam-section-content .btn-primary {
+            width: 100%;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        .generator-result {
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .history-list.expanded {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            background: rgba(30,41,59,0.6);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            background: var(--hover-bg);
+            border-color: var(--border-color);
+        }
+
+        .history-item-topic {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .history-item-stats {
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 12px;
+        }
+
+        .history-item-delete {
+            padding: 4px 8px;
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            border-radius: 4px;
+            color: var(--error-color);
+            cursor: pointer;
+            font-size: 10px;
+            margin-top: 6px;
+            transition: all 0.25s;
+        }
+
+        .history-item-delete:hover {
+            background: rgba(239, 68, 68, 0.3);
         }
 
         .sidebar-footer {
             padding: 12px;
             border-top: 1px solid var(--border-color);
-            background: rgba(0,0,0,0.2);
         }
 
         .user-info {
@@ -161,30 +332,36 @@
         }
 
         .user-avatar {
-            width: 36px; height: 36px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: var(--bg-gradient);
-            display: flex; align-items: center; justify-content: center;
-            color: white; font-weight: 600; font-size: 14px;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .username {
-            font-weight: 600; font-size: 12.5px; color: var(--text-primary);
+            flex: 1;
+            font-size: 13px;
+            font-weight: 600;
         }
 
         .btn-logout {
-            padding: 8px;
-            background: rgba(239,68,68,0.15);
-            border: 1px solid rgba(239,68,68,0.3);
-            border-radius: 8px;
+            padding: 6px 12px;
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            border-radius: 6px;
             color: var(--error-color);
             cursor: pointer;
+            font-size: 11px;
             transition: all 0.25s;
         }
 
         .btn-logout:hover {
-            background: var(--error-color);
-            color: white;
+            background: rgba(239, 68, 68, 0.3);
         }
 
         .main-content {
@@ -199,20 +376,19 @@
             background: rgba(30,41,59,0.98);
             border-bottom: 1px solid var(--border-color);
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
         }
 
         .main-title {
             font-size: 20px;
-            font-weight: 600;
-            color: var(--text-primary);
+            font-weight: 700;
+            margin-bottom: 4px;
         }
 
         .main-subtitle {
             font-size: 13px;
             color: var(--text-secondary);
-            margin-top: 4px;
         }
 
         .quiz-controls {
@@ -220,141 +396,219 @@
             gap: 12px;
         }
 
-        .btn-primary, .btn-secondary {
+        .btn-primary {
             padding: 10px 20px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.3s;
+            background: var(--primary-color);
+            color: white;
             border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .btn-primary {
-            background: var(--primary-color);
-            color: white;
-            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+            transition: all 0.25s;
         }
 
         .btn-primary:hover {
             background: var(--primary-dark);
             transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(99,102,241,0.4);
         }
 
         .btn-secondary {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
+            padding: 10px 20px;
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-color);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s;
         }
 
         .btn-secondary:hover {
-            background: var(--hover-bg);
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        .custom-quiz-generator {
+            margin: 20px 24px;
+            padding: 20px;
+            background: rgba(30,41,59,0.8);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .generator-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .generator-header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .generator-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .topic-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .topic-input:focus {
             border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .difficulty-select, .count-select {
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .generator-result {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .generator-result.show {
+            display: block;
         }
 
         .quiz-container {
             flex: 1;
+            padding: 24px;
             overflow-y: auto;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
         }
 
-        .question-card {
-            background: var(--card-bg);
+        .quiz-card {
+            background: rgba(30,41,59,0.6);
             border-radius: 16px;
-            padding: 24px;
             border: 1px solid var(--border-color);
-            animation: slideUp 0.4s ease;
+            padding: 24px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s;
         }
 
-        .question-header {
+        .quiz-card-header {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 12px;
             margin-bottom: 16px;
         }
 
-        .question-number {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: var(--primary-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            font-size: 14px;
-            color: white;
-        }
-
         .question-type {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11.5px;
-            font-weight: 500;
-            background: rgba(99,102,241,0.15);
+            font-size: 11px;
+            font-weight: 600;
             color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
         }
 
         .question-difficulty {
-            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
             border-radius: 20px;
-            font-size: 11.5px;
-            font-weight: 500;
         }
 
-        .difficulty-easy { background: rgba(16,185,129,0.15); color: var(--success-color); }
-        .difficulty-medium { background: rgba(245,158,11,0.15); color: var(--warning-color); }
-        .difficulty-hard { background: rgba(239,68,68,0.15); color: var(--error-color); }
+        .difficulty-easy {
+            color: var(--success-color);
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .difficulty-medium {
+            color: var(--warning-color);
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .difficulty-hard {
+            color: var(--error-color);
+            background: rgba(239, 68, 68, 0.15);
+        }
 
         .question-text {
-            font-size: 15px;
+            font-size: 16px;
             line-height: 1.6;
-            color: var(--text-primary);
             margin-bottom: 20px;
+            color: var(--text-primary);
         }
 
         .options-list {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .option-item {
-            padding: 14px 18px;
-            background: rgba(30,41,59,0.6);
-            border: 2px solid transparent;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.3s;
             display: flex;
             align-items: center;
-            gap: 12px;
+            padding: 14px 16px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
         }
 
         .option-item:hover {
-            background: var(--hover-bg);
-            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
         }
 
         .option-item.selected {
-            background: rgba(99,102,241,0.15);
+            background: rgba(99, 102, 241, 0.15);
             border-color: var(--primary-color);
         }
 
         .option-item.correct {
-            background: rgba(16,185,129,0.15);
+            background: rgba(16, 185, 129, 0.15);
             border-color: var(--success-color);
         }
 
         .option-item.incorrect {
-            background: rgba(239,68,68,0.15);
+            background: rgba(239, 68, 68, 0.15);
             border-color: var(--error-color);
         }
 
@@ -362,25 +616,43 @@
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: var(--border-color);
+            background: rgba(99, 102, 241, 0.2);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 600;
             font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-right: 12px;
             flex-shrink: 0;
         }
 
+        .option-item.selected .option-letter {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .option-item.correct .option-letter {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .option-item.incorrect .option-letter {
+            background: var(--error-color);
+            color: white;
+        }
+
         .option-text {
+            flex: 1;
             font-size: 14px;
             color: var(--text-primary);
         }
 
         .fill-blank-input {
             width: 100%;
-            padding: 12px 16px;
-            background: rgba(30,41,59,0.6);
-            border: 2px solid var(--border-color);
+            padding: 14px 16px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
             border-radius: 10px;
             color: var(--text-primary);
             font-size: 14px;
@@ -390,245 +662,307 @@
 
         .fill-blank-input:focus {
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
         }
 
-        .fill-blank-input.correct { border-color: var(--success-color); background: rgba(16,185,129,0.15); }
-        .fill-blank-input.incorrect { border-color: var(--error-color); background: rgba(239,68,68,0.15); }
+        .fill-blank-input.correct {
+            border-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
 
-        .code-editor {
-            background: #0f172a;
+        .fill-blank-input.incorrect {
+            border-color: var(--error-color);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .code-input-area {
+            background: rgba(0,0,0,0.4);
             border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-        }
-
-        .code-header {
-            padding: 10px 16px;
-            background: rgba(30,41,59,0.8);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .code-lang {
-            font-size: 11.5px;
-            color: var(--text-secondary);
-        }
-
-        .code-actions {
-            margin-left: auto;
-            display: flex;
-            gap: 8px;
-        }
-
-        .code-btn {
-            padding: 4px 10px;
-            background: transparent;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            color: var(--text-secondary);
-            font-size: 11px;
-            cursor: pointer;
-            transition: all 0.25s;
-        }
-
-        .code-btn:hover {
-            background: var(--hover-bg);
-            color: var(--text-primary);
-        }
-
-        .code-textarea {
-            width: 100%;
-            min-height: 200px;
             padding: 16px;
-            background: #0f172a;
-            border: none;
-            color: var(--text-primary);
-            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            margin-top: 12px;
+        }
+
+        .code-input-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .code-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: #a5b4fc;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
             font-size: 13px;
-            line-height: 1.6;
+            line-height: 1.5;
             resize: vertical;
             outline: none;
         }
 
-        .code-textarea.correct { border: 2px solid var(--success-color); }
-        .code-textarea.incorrect { border: 2px solid var(--error-color); }
-
-        .hint-section {
-            margin-top: 16px;
-            padding: 14px;
-            background: rgba(245,158,11,0.1);
-            border-radius: 10px;
-            border-left: 3px solid var(--warning-color);
+        .code-input:focus {
+            border-color: var(--primary-color);
         }
 
-        .hint-title {
+        .code-template {
             font-size: 12px;
-            font-weight: 600;
-            color: var(--warning-color);
-            margin-bottom: 6px;
-        }
-
-        .hint-text {
-            font-size: 13px;
             color: var(--text-secondary);
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 6px;
+            border-left: 3px solid var(--primary-color);
         }
 
-        .answer-section {
-            margin-top: 20px;
+        .analysis-section {
+            margin-top: 16px;
             padding: 16px;
-            background: rgba(16,185,129,0.1);
+            background: rgba(99, 102, 241, 0.1);
             border-radius: 10px;
-            border-left: 3px solid var(--success-color);
+            border-left: 3px solid var(--primary-color);
             display: none;
         }
 
-        .answer-section.visible { display: block; }
-
-        .answer-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--success-color);
-            margin-bottom: 10px;
+        .analysis-section.show {
+            display: block;
+            animation: slideUp 0.3s;
         }
 
-        .answer-text {
-            font-size: 14px;
-            color: var(--text-primary);
-            line-height: 1.6;
+        .question-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
         }
 
-        .answer-code {
-            background: #0f172a;
+        .btn-show-answer {
+            padding: 8px 16px;
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-color);
+            border: 1px solid rgba(99, 102, 241, 0.3);
             border-radius: 8px;
-            padding: 12px;
-            margin-top: 10px;
-            overflow-x: auto;
-        }
-
-        .answer-code pre {
-            margin: 0;
-            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            cursor: pointer;
             font-size: 12px;
-            line-height: 1.6;
-            color: #e2e8f0;
-        }
-
-        /* 练习历史样式 */
-        .history-section {
-            margin-top: 20px;
-            border-top: 1px solid var(--border-color);
-            padding-top: 16px;
-        }
-
-        .history-title {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
             font-weight: 600;
-            color: var(--text-secondary);
+            transition: all 0.25s;
+        }
+
+        .btn-show-answer:hover {
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-run-code {
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
             cursor: pointer;
-            padding: 8px 0;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.25s;
         }
 
-        .toggle-icon {
-            font-size: 10px;
-            transition: transform 0.3s;
+        .btn-run-code:hover {
+            background: rgba(16, 185, 129, 0.25);
         }
 
-        .toggle-icon.rotated {
-            transform: rotate(180deg);
+        .code-output {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            word-break: break-all;
         }
 
-        .history-list {
-            max-height: 200px;
-            overflow-y: auto;
-            margin-top: 8px;
+        .code-output.success {
+            border-left: 3px solid var(--success-color);
         }
 
-        .history-item {
+        .code-output.error {
+            border-left: 3px solid var(--error-color);
+            color: var(--error-color);
+        }
+
+        .quiz-generator-panel {
+            margin: 0 24px 20px 24px;
+            background: rgba(30,41,59,0.8);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .generator-tabs {
+            display: flex;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .generator-tab {
+            flex: 1;
+            padding: 14px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 10px 12px;
-            background: rgba(30,41,59,0.6);
-            border-radius: 8px;
-            margin-bottom: 8px;
-            cursor: pointer;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .generator-tab:hover {
+            color: var(--text-primary);
+            background: rgba(99,102,241,0.1);
+        }
+
+        .generator-tab.active {
+            color: var(--primary-color);
+            background: rgba(99,102,241,0.15);
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .generator-panel {
+            display: none;
+            padding: 20px;
+        }
+
+        .generator-panel.active {
+            display: block;
+        }
+
+        .generator-form-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .generator-input {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
             transition: all 0.3s;
         }
 
-        .history-item:hover {
-            background: rgba(99,102,241,0.2);
+        .generator-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
         }
 
-        .history-info {
-            flex: 1;
-        }
-
-        .history-topic {
-            font-size: 12px;
+        .generator-select {
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
             color: var(--text-primary);
-            font-weight: 500;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+            min-width: 100px;
         }
 
-        .history-time {
-            font-size: 10px;
+        .generator-result {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            font-size: 13px;
             color: var(--text-secondary);
-            margin-top: 4px;
+            display: none;
         }
 
-        .history-score {
+        .generator-result.show {
+            display: block;
+        }
+
+        .analysis-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .analysis-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .quiz-stats {
+            padding: 16px 24px;
+            background: rgba(30,41,59,0.98);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .exam-result {
+            margin: 0 24px 20px 24px;
+            padding: 16px;
+            background: rgba(30,41,59,0.8);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .exam-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .exam-result-title {
             font-size: 14px;
             font-weight: 600;
             color: var(--primary-color);
         }
 
-        .history-delete {
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .history-item:hover .history-delete {
-            opacity: 1;
-        }
-
-        .btn-delete-history {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            border: none;
-            background: rgba(239,68,68,0.2);
-            color: var(--error-color);
+        .exam-timer {
             font-size: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
+            color: var(--warning-color);
+            font-weight: 600;
         }
 
-        .btn-delete-history:hover {
-            background: var(--error-color);
+        .exam-submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--success-color);
             color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 16px;
+            transition: all 0.25s;
         }
 
-        .quiz-stats {
-            padding: 20px 24px;
-            background: rgba(30,41,59,0.98);
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        .exam-submit-btn:hover {
+            background: #059669;
+            transform: translateY(-1px);
         }
 
         .stats-info {
             display: flex;
-            gap: 24px;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 12px;
         }
 
         .stat-item {
-            display: flex;
-            flex-direction: column;
+            text-align: center;
         }
 
         .stat-value {
@@ -640,22 +974,20 @@
         .stat-label {
             font-size: 12px;
             color: var(--text-secondary);
-            margin-top: 2px;
         }
 
         .progress-bar {
-            width: 300px;
-            height: 8px;
-            background: rgba(30,41,59,0.8);
-            border-radius: 4px;
+            height: 6px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 3px;
             overflow: hidden;
         }
 
         .progress-fill {
             height: 100%;
-            background: var(--bg-gradient);
-            border-radius: 4px;
-            transition: width 0.5s ease;
+            background: var(--primary-color);
+            border-radius: 3px;
+            transition: width 0.3s;
         }
 
         .result-modal {
@@ -664,28 +996,29 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: var(--card-bg);
+            background: rgba(30,41,59,0.98);
             border-radius: 20px;
-            padding: 40px;
-            width: 90%;
-            max-width: 450px;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            padding: 32px;
             z-index: 1000;
-            animation: fadeIn 0.3s ease;
+            text-align: center;
+            min-width: 400px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
         }
 
-        .result-modal.show { display: block; }
+        .result-modal.show {
+            display: block;
+            animation: slideUp 0.3s;
+        }
 
         .result-icon {
             font-size: 64px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .result-title {
             font-size: 24px;
-            font-weight: 600;
-            color: var(--text-primary);
+            font-weight: 700;
             margin-bottom: 8px;
         }
 
@@ -718,7 +1051,6 @@
 
         .overlay.active { display: block; }
 
-        /* 美化滚动条 */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -755,7 +1087,6 @@
     <div class="overlay" id="overlay" onclick="closeResultModal()"></div>
     
     <div class="app-container">
-        <!-- 左侧边栏 -->
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-title">
@@ -838,7 +1169,6 @@
             </div>
         </aside>
 
-        <!-- 主内容区 -->
         <main class="main-content">
             <div class="main-header">
                 <div>
@@ -855,18 +1185,82 @@
                 </div>
             </div>
 
+            <div class="quiz-generator-panel">
+                <div class="generator-tabs">
+                    <button class="generator-tab active" onclick="switchGeneratorTab('ai')">
+                        <span>✨</span> AI生成题目
+                    </button>
+                    <button class="generator-tab" onclick="switchGeneratorTab('exam')">
+                        <span>📄</span> 生成试卷
+                    </button>
+                </div>
+                
+                <div id="aiGeneratorPanel" class="generator-panel active">
+                    <div class="generator-form-row">
+                        <input type="text" id="customTopicInput" placeholder="输入知识点（如：Python基础、循环结构、函数等）..." class="generator-input">
+                        <select id="difficultySelect" class="generator-select">
+                            <option value="all">全部难度</option>
+                            <option value="easy">简单</option>
+                            <option value="medium">中等</option>
+                            <option value="hard">困难</option>
+                        </select>
+                        <select id="questionCountSelect" class="generator-select">
+                            <option value="5">5题</option>
+                            <option value="10" selected>10题</option>
+                            <option value="15">15题</option>
+                            <option value="20">20题</option>
+                        </select>
+                        <button class="btn-primary" onclick="generateCustomQuestions()">
+                            <span>✨</span> 开始生成
+                        </button>
+                    </div>
+                    <div class="generator-result" id="generatorResult"></div>
+                </div>
+
+                <div id="examGeneratorPanel" class="generator-panel">
+                    <div class="generator-form-row">
+                        <select id="examQuestionCount" class="generator-select">
+                            <option value="5">5题</option>
+                            <option value="10" selected>10题</option>
+                            <option value="15">15题</option>
+                            <option value="20">20题</option>
+                        </select>
+                        <select id="examDifficultySelect" class="generator-select">
+                            <option value="">全部难度</option>
+                            <option value="简单">简单</option>
+                            <option value="中等">中等</option>
+                            <option value="困难">困难</option>
+                        </select>
+                        <button class="btn-primary" onclick="generateExam()">
+                            <span>📄</span> 生成试卷
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exam-result" id="examResult" style="display: none;">
+                <div class="exam-result-header">
+                    <span class="exam-result-title" id="examResultTitle">试卷已生成</span>
+                    <span class="exam-timer" id="examTimer"></span>
+                </div>
+                <div id="examQuestionsList"></div>
+                <button class="exam-submit-btn" onclick="submitExam()">
+                    <span>✅</span> 提交试卷
+                </button>
+            </div>
+
             <div class="quiz-container" id="quizContainer">
             </div>
 
             <div class="quiz-stats">
                 <div class="stats-info">
                     <div class="stat-item">
-                        <div class="stat-value" id="currentQuestion">1</div>
-                        <div class="stat-label">当前题目</div>
+                        <div class="stat-value" id="currentQuestion">未开始</div>
+                        <div class="stat-label">已答题目</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value" id="correctCount">0</div>
-                        <div class="stat-label">已答对</div>
+                        <div class="stat-label">正确数</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value" id="totalQuestions">15</div>
@@ -880,99 +1274,40 @@
         </main>
     </div>
 
-    <!-- 结果弹窗 -->
     <div class="result-modal" id="resultModal">
         <div class="result-icon" id="resultIcon">🎉</div>
-        <div class="result-title">练习完成！</div>
-        <div class="result-score" id="resultScore">0/0</div>
-        <div class="result-desc" id="resultDesc">继续加油！</div>
+        <div class="result-title" id="resultTitle">练习完成！</div>
+        <div class="result-score" id="resultScore">8/10</div>
+        <div class="result-desc" id="resultDesc">正确率 80%，继续保持！</div>
         <div class="result-actions">
-            <button class="btn-secondary" onclick="closeResultModal()">关闭</button>
-            <button class="btn-primary" onclick="restartQuiz()">
-                <span>🔄</span> 重新练习
-            </button>
+            <button class="btn-secondary" onclick="closeResultModal()">查看答案</button>
+            <button class="btn-primary" onclick="retryQuiz()">再练一次</button>
         </div>
     </div>
 
     <script>
-        const token = localStorage.getItem('token');
+        let token = localStorage.getItem('token');
+        let currentTopic = 'Python基础';
         let questions = [];
         let userAnswers = {};
+        let currentQuestionIndex = 0;
         let showAnswerMode = false;
-        let quizHistory = [];
-        let currentTopic = 'Python基础';
-
-        if (!token) {
-            window.location.href = '/login';
-        }
-
-        async function loadUserInfo() {
-            try {
-                const response = await fetch('/api/me', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (response.ok) {
-                    const user = await response.json();
-                    document.getElementById('username').textContent = user.username;
-                    document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
-                }
-            } catch (error) {
-                console.error('获取用户信息失败:', error);
-            }
-        }
-
-        function logout() {
-            localStorage.removeItem('token');
-            window.location.href = '/login';
-        }
+        let questionAnswers = {}; // 存储每道题是否显示答案
 
         function navigateTo(url) {
             window.location.href = url;
         }
 
-        function loadTopicQuestions(topic, element) {
-            // 更新当前主题
-            currentTopic = topic;
-            
-            // 移除所有激活状态
-            document.querySelectorAll('.topic-item').forEach(item => item.classList.remove('active'));
-            
-            // 设置当前主题为激活状态
-            if (element) {
-                element.classList.add('active');
-            } else {
-                document.querySelector(`.topic-item:nth-child(1)`).classList.add('active');
-            }
-            
-            document.querySelector('.main-title').textContent = `${topic} - 练习题`;
-            
-            // 获取题目数据
-            const topicQuestions = getMockQuestions(topic);
-            questions = topicQuestions || [];
-            
-            // 如果获取不到题目，使用默认的Python基础题目
-            if (!questions || questions.length === 0) {
-                questions = getMockQuestions('Python基础');
-            }
-            
-            userAnswers = {};
-            showAnswerMode = false;
-            
-            // 确保容器存在后再渲染
-            const container = document.getElementById('quizContainer');
-            if (container) {
-                renderQuiz();
-            } else {
-                console.error('quizContainer element not found');
-            }
-            
-            // 更新进度条和统计
-            document.getElementById('currentQuestion').textContent = '1';
-            document.getElementById('correctCount').textContent = '0';
-            document.getElementById('totalQuestions').textContent = questions.length;
-            document.getElementById('progressFill').style.width = '0%';
-            
-            console.log('Loaded questions for:', topic, 'Count:', questions.length);
+        function loadUserInfo() {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            document.getElementById('username').textContent = user.username || '用户';
+            document.getElementById('userAvatar').textContent = (user.username || 'U').charAt(0).toUpperCase();
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
         }
 
         function getMockQuestions(topic) {
@@ -1090,630 +1425,992 @@
                     {
                         id: 3,
                         type: 'single_choice',
-                        question: '以下代码的输出是什么？\nif 5 > 3:\n    print("Yes")\nelse:\n    print("No")',
-                        options: ['Yes', 'No', 'Error', 'Nothing'],
-                        answer: 'A',
-                        difficulty: 'easy',
-                        analysis: '5大于3，条件为真，所以输出Yes。'
+                        question: '以下哪个表达式的结果为True？',
+                        options: ['3 > 5', '"apple" == "Apple"', '10 == 10.0', 'None is True'],
+                        answer: 'C',
+                        difficulty: 'medium',
+                        analysis: 'Python中整数10和浮点数10.0是相等的。'
                     },
                     {
                         id: 4,
                         type: 'coding',
-                        question: '编写代码：如果score大于等于60输出"及格"，否则输出"不及格"',
-                        codeTemplate: 'score = 75\nif score >= 60:\n    print("____")\nelse:\n    print("不及格")',
-                        answer: 'score = 75\nif score >= 60:\n    print("及格")\nelse:\n    print("不及格")',
+                        question: '编写代码判断变量x是否大于10',
+                        codeTemplate: 'x = 15\nif ____:\n    print("x大于10")',
+                        answer: 'x > 10',
                         difficulty: 'easy',
-                        hint: '填写正确的字符串',
-                        analysis: '使用if-else语句进行条件判断。'
+                        hint: '使用比较运算符',
+                        analysis: '使用>比较运算符判断x是否大于10。'
                     },
                     {
                         id: 5,
                         type: 'single_choice',
-                        question: '逻辑运算符"或"在Python中表示为？',
-                        options: ['&', '|', 'or', '||'],
+                        question: 'elif的作用是什么？',
+                        options: ['结束判断', '代替if', '检查另一个条件', '重复上一个条件'],
                         answer: 'C',
                         difficulty: 'easy',
-                        analysis: 'Python使用or表示逻辑或。'
+                        analysis: 'elif用于在if条件不满足时，检查另一个条件。'
                     }
                 ],
                 '循环结构': [
                     {
                         id: 1,
                         type: 'single_choice',
-                        question: 'for循环中，range(5)会生成哪些数字？',
-                        options: ['1-5', '0-5', '0-4', '1-4'],
-                        answer: 'C',
+                        question: 'Python中，for循环的基本语法是？',
+                        options: ['for i in range(n):', 'for i = 0 to n', 'for(i=0;i<n;i++)', 'foreach i in collection'],
+                        answer: 'A',
                         difficulty: 'easy',
-                        analysis: 'range(n)生成从0到n-1的整数序列。'
+                        analysis: 'Python的for循环使用for...in结构，配合range使用。'
                     },
                     {
                         id: 2,
                         type: 'fill_blank',
-                        question: '______循环会一直执行直到条件为False。',
-                        answer: 'while',
+                        question: '______循环用于遍历序列（如列表、字符串）。',
+                        answer: 'for',
                         difficulty: 'easy',
-                        analysis: 'while循环在条件为True时继续执行。'
+                        analysis: 'for循环专门用于遍历序列类型的元素。'
                     },
                     {
                         id: 3,
                         type: 'coding',
-                        question: '使用for循环输出1到5',
-                        codeTemplate: 'for i in range(1, ____):\n    print(i)',
-                        answer: 'for i in range(1, 6):\n    print(i)',
-                        difficulty: 'medium',
-                        hint: 'range的结束参数不包含在内',
-                        analysis: 'range(1, 6)生成1到5的序列。'
+                        question: '使用for循环输出0到4',
+                        codeTemplate: 'for i in ____(5):\n    print(i)',
+                        answer: 'range',
+                        difficulty: 'easy',
+                        hint: '使用range函数',
+                        analysis: 'range(5)生成0到4的序列。'
                     },
                     {
                         id: 4,
                         type: 'single_choice',
-                        question: '以下哪个语句可以跳出循环？',
-                        options: ['continue', 'break', 'exit', 'stop'],
+                        question: 'break语句的作用是？',
+                        options: ['跳过当前迭代', '退出循环', '继续下一次迭代', '结束程序'],
                         answer: 'B',
-                        difficulty: 'easy',
-                        analysis: 'break语句用于跳出循环。'
+                        difficulty: 'medium',
+                        analysis: 'break语句用于立即退出循环，不再执行后续迭代。'
                     },
                     {
                         id: 5,
                         type: 'single_choice',
                         question: 'continue语句的作用是？',
-                        options: ['跳出循环', '继续下一次迭代', '暂停程序', '报错'],
+                        options: ['退出循环', '跳过当前迭代', '结束程序', '重新开始循环'],
                         answer: 'B',
-                        difficulty: 'easy',
-                        analysis: 'continue跳过当前迭代，继续下一次循环。'
+                        difficulty: 'medium',
+                        analysis: 'continue跳过当前迭代，继续执行下一次迭代。'
                     }
                 ],
                 '函数': [
                     {
                         id: 1,
                         type: 'single_choice',
-                        question: 'Python中定义函数使用哪个关键字？',
+                        question: 'Python中，定义函数的关键字是？',
                         options: ['function', 'def', 'func', 'define'],
                         answer: 'B',
                         difficulty: 'easy',
-                        analysis: '使用def关键字定义函数。'
+                        analysis: 'Python使用def关键字来定义函数。'
                     },
                     {
                         id: 2,
                         type: 'fill_blank',
-                        question: '函数使用______语句返回值。',
-                        answer: 'return',
+                        question: '函数名后的______用于定义参数。',
+                        answer: '括号',
                         difficulty: 'easy',
-                        analysis: 'return语句用于从函数返回值。'
+                        analysis: '函数参数放在括号内，多个参数用逗号分隔。'
                     },
                     {
                         id: 3,
                         type: 'coding',
-                        question: '定义一个加法函数add，接收两个参数并返回它们的和',
-                        codeTemplate: 'def ____(a, b):\n    return a + b',
-                        answer: 'def add(a, b):\n    return a + b',
+                        question: '定义一个函数greet，返回"Hello"',
+                        codeTemplate: 'def ____():\n    return "Hello"',
+                        answer: 'greet',
                         difficulty: 'easy',
-                        hint: '填写函数名',
-                        analysis: '函数定义以def开头，后跟函数名和参数列表。'
+                        hint: '函数名为greet',
+                        analysis: '使用def定义函数，函数名为greet。'
                     },
                     {
                         id: 4,
                         type: 'single_choice',
-                        question: '以下哪个是正确的函数调用方式？',
-                        options: ['func()', 'call func()', 'execute func()', 'run func()'],
+                        question: '以下哪个是合法的函数参数默认值？',
+                        options: ['def foo(x=10)', 'def foo(x := 10)', 'def foo(x: 10)', 'def foo(default x=10)'],
                         answer: 'A',
-                        difficulty: 'easy',
-                        analysis: '直接使用函数名加括号调用函数。'
+                        difficulty: 'medium',
+                        analysis: 'Python使用x=10的形式定义参数默认值。'
                     },
                     {
                         id: 5,
-                        type: 'single_choice',
-                        question: '函数中默认参数应该放在？',
-                        options: ['参数列表的最前面', '参数列表的最后面', '任意位置', '不能有默认参数'],
-                        answer: 'B',
-                        difficulty: 'medium',
-                        analysis: '默认参数必须放在参数列表的末尾。'
+                        type: 'coding',
+                        question: '定义函数add，接收a和b两个参数，返回它们的和',
+                        codeTemplate: 'def add(a, b):\n    return ____',
+                        answer: 'a + b',
+                        difficulty: 'easy',
+                        hint: '返回a加b的结果',
+                        analysis: '使用return返回a + b的计算结果。'
                     }
                 ],
                 '面向对象': [
                     {
                         id: 1,
                         type: 'single_choice',
-                        question: 'Python中定义类使用哪个关键字？',
-                        options: ['class', 'object', 'def', 'type'],
+                        question: 'Python中，定义类的关键字是？',
+                        options: ['class', 'struct', 'object', 'type'],
                         answer: 'A',
                         difficulty: 'easy',
-                        analysis: '使用class关键字定义类。'
+                        analysis: 'Python使用class关键字来定义类。'
                     },
                     {
                         id: 2,
                         type: 'fill_blank',
-                        question: '类的初始化方法是______。',
-                        answer: '__init__',
+                        question: '类中定义函数时，第一个参数通常是______。',
+                        answer: 'self',
                         difficulty: 'easy',
-                        analysis: '__init__是类的构造方法。'
+                        analysis: 'self表示类的实例本身，是实例方法的第一个参数。'
                     },
                     {
                         id: 3,
                         type: 'coding',
-                        question: '定义一个Person类，包含name属性和greet方法',
-                        codeTemplate: 'class Person:\n    def ____(self, name):\n        self.name = name\n    \n    def greet(self):\n        print(f"Hello, {self.name}")',
-                        answer: 'class Person:\n    def __init__(self, name):\n        self.name = name\n    \n    def greet(self):\n        print(f"Hello, {self.name}")',
-                        difficulty: 'medium',
-                        hint: '使用self访问实例属性',
-                        analysis: '__init__方法用于初始化对象属性。'
+                        question: '定义一个类Person，有name属性',
+                        codeTemplate: 'class Person:\n    def __init__(self, name):\n        self.____ = name',
+                        answer: 'name',
+                        difficulty: 'easy',
+                        hint: '设置name属性',
+                        analysis: '在__init__方法中，使用self.name设置实例属性。'
                     },
                     {
                         id: 4,
                         type: 'single_choice',
-                        question: 'self关键字的作用是什么？',
-                        options: ['表示类本身', '表示类的实例', '表示父类', '表示方法'],
+                        question: '__init__方法的作用是？',
+                        options: ['析构函数', '构造函数/初始化', '普通方法', '类方法'],
                         answer: 'B',
-                        difficulty: 'easy',
-                        analysis: 'self表示类的实例对象本身。'
+                        difficulty: 'medium',
+                        analysis: '__init__是Python类的构造函数，用于初始化对象。'
                     },
                     {
                         id: 5,
                         type: 'single_choice',
-                        question: '继承使用什么语法？',
-                        options: ['class Child : Parent', 'class Child(Parent)', 'class Child extends Parent', 'class Child > Parent'],
-                        answer: 'B',
+                        question: '继承类时，子类定义的类名后的括号内应写？',
+                        options: ['父类名', 'object', 'Parent', 'base'],
+                        answer: 'A',
                         difficulty: 'easy',
-                        analysis: 'Python使用括号语法实现继承。'
+                        analysis: '子类继承父类时，在类名后的括号内写父类名。'
                     }
                 ],
                 '列表与字典': [
                     {
                         id: 1,
                         type: 'single_choice',
-                        question: '列表使用什么符号定义？',
-                        options: ['()', '{}', '[]', '<>'],
-                        answer: 'C',
+                        question: 'Python中，创建列表的方式是？',
+                        options: ['list = (1, 2, 3)', 'list = [1, 2, 3]', 'list = {1, 2, 3}', 'list = <1, 2, 3>'],
+                        answer: 'B',
                         difficulty: 'easy',
-                        analysis: '列表使用方括号[]定义。'
+                        analysis: 'Python使用方括号[]创建列表。'
                     },
                     {
                         id: 2,
                         type: 'fill_blank',
-                        question: '字典是由______和值组成的键值对集合。',
-                        answer: '键',
+                        question: '列表的______方法用于添加元素。',
+                        answer: 'append',
                         difficulty: 'easy',
-                        analysis: '字典是键值对的无序集合。'
+                        analysis: 'append方法用于在列表末尾添加一个元素。'
                     },
                     {
                         id: 3,
                         type: 'coding',
-                        question: '创建一个包含姓名和年龄的字典',
-                        codeTemplate: 'person = {"name": "Alice", ____: 25}',
-                        answer: 'person = {"name": "Alice", "age": 25}',
+                        question: '创建一个包含1, 2, 3的列表',
+                        codeTemplate: 'nums = ___(1, 2, 3)',
+                        answer: '[1, 2, 3]',
                         difficulty: 'easy',
-                        hint: '填写键名',
-                        analysis: '字典的键需要用引号括起来。'
+                        hint: '使用方括号',
+                        analysis: '使用方括号[]创建列表。'
                     },
                     {
                         id: 4,
                         type: 'single_choice',
-                        question: 'list.append()方法的作用是？',
-                        options: ['在开头添加元素', '在末尾添加元素', '删除元素', '排序'],
+                        question: '字典使用什么来访问值？',
+                        options: ['索引号', '键', '位置', '名称'],
                         answer: 'B',
                         difficulty: 'easy',
-                        analysis: 'append()在列表末尾添加元素。'
+                        analysis: '字典通过键来访问对应的值。'
                     },
                     {
                         id: 5,
+                        type: 'coding',
+                        question: '创建字典存储name和age',
+                        codeTemplate: 'person = {"name": "Tom", ____: 25}',
+                        answer: '"age"',
+                        difficulty: 'easy',
+                        hint: 'age是键',
+                        analysis: '字典的键需要加引号。'
+                    },
+                    {
+                        id: 6,
                         type: 'single_choice',
-                        question: '如何访问字典中键"name"对应的值？',
-                        options: ['dict[name]', 'dict.name', 'dict.get("name")', 'A和C都可以'],
-                        answer: 'D',
+                        question: '列表和字典的主要区别是？',
+                        options: ['列表有序，字典无序', '列表通过索引访问，字典通过键访问', '字典不能存储字符串', '列表不能添加元素'],
+                        answer: 'B',
                         difficulty: 'medium',
-                        analysis: '可以使用方括号或get()方法访问字典值。'
+                        analysis: '列表使用索引访问，字典使用键访问。'
                     }
                 ],
                 '文件操作': [
                     {
                         id: 1,
                         type: 'single_choice',
-                        question: '打开文件使用哪个函数？',
-                        options: ['open()', 'file()', 'read()', 'create()'],
+                        question: '打开文件使用的函数是？',
+                        options: ['open()', 'file()', 'read()', 'load()'],
                         answer: 'A',
                         difficulty: 'easy',
-                        analysis: '使用open()函数打开文件。'
+                        analysis: 'Python使用open()函数打开文件。'
                     },
                     {
                         id: 2,
                         type: 'fill_blank',
-                        question: '使用______语句可以确保文件正确关闭。',
-                        answer: 'with',
-                        difficulty: 'medium',
-                        analysis: 'with语句会自动关闭文件。'
+                        question: '读取文件内容的模式是______。',
+                        answer: 'r',
+                        difficulty: 'easy',
+                        analysis: 'r表示读取模式，w表示写入模式。'
                     },
                     {
                         id: 3,
                         type: 'coding',
-                        question: '使用with语句读取文件内容',
-                        codeTemplate: 'with open("test.txt", "r") as f:\n    content = ____.read()',
-                        answer: 'with open("test.txt", "r") as f:\n    content = f.read()',
-                        difficulty: 'medium',
-                        hint: 'f是文件对象',
-                        analysis: 'with语句创建的文件对象可以直接调用read()方法。'
+                        question: '以读取模式打开test.txt文件',
+                        codeTemplate: 'file = ____("test.txt", "r")',
+                        answer: 'open',
+                        difficulty: 'easy',
+                        hint: '使用open函数',
+                        analysis: '使用open函数，第二个参数"r"表示读取模式。'
                     },
                     {
                         id: 4,
                         type: 'single_choice',
-                        question: '"w"模式打开文件会？',
-                        options: ['只读', '追加', '覆盖写入', '创建目录'],
-                        answer: 'C',
+                        question: '关闭文件的方法是？',
+                        options: ['close()', 'exit()', 'end()', 'stop()'],
+                        answer: 'A',
                         difficulty: 'easy',
-                        analysis: '"w"模式会覆盖原有文件内容。'
+                        analysis: '使用close()方法关闭文件。'
                     },
                     {
                         id: 5,
                         type: 'single_choice',
-                        question: '读取文件的所有行到列表使用哪个方法？',
-                        options: ['read()', 'readline()', 'readlines()', 'readall()'],
+                        question: '写入模式会怎样处理文件内容？',
+                        options: ['保留原内容', '追加内容', '清空原内容', '报错'],
                         answer: 'C',
-                        difficulty: 'easy',
-                        analysis: 'readlines()返回包含所有行的列表。'
+                        difficulty: 'medium',
+                        analysis: 'w模式会清空文件原有内容。'
                     }
                 ],
                 '异常处理': [
                     {
                         id: 1,
                         type: 'single_choice',
-                        question: 'Python中异常处理使用什么语句？',
-                        options: ['try-except', 'catch-except', 'error-handle', 'exception'],
-                        answer: 'A',
+                        question: 'Python中，捕获异常的关键字是？',
+                        options: ['catch', 'except', 'handle', 'try'],
+                        answer: 'B',
                         difficulty: 'easy',
-                        analysis: '使用try-except语句处理异常。'
+                        analysis: 'Python使用except来捕获异常。'
                     },
                     {
                         id: 2,
                         type: 'fill_blank',
-                        question: '______块中的代码无论是否发生异常都会执行。',
-                        answer: 'finally',
-                        difficulty: 'medium',
-                        analysis: 'finally块总是会执行。'
+                        question: '______块用于放置可能产生异常的代码。',
+                        answer: 'try',
+                        difficulty: 'easy',
+                        analysis: 'try块用于包装可能抛出异常的代码。'
                     },
                     {
                         id: 3,
                         type: 'coding',
                         question: '捕获ZeroDivisionError异常',
-                        codeTemplate: 'try:\n    result = 10 / 0\nexcept ____Error:\n    print("不能除以零")',
-                        answer: 'try:\n    result = 10 / 0\nexcept ZeroDivisionError:\n    print("不能除以零")',
-                        difficulty: 'medium',
-                        hint: '填写异常类型',
-                        analysis: 'ZeroDivisionError是除零异常。'
+                        codeTemplate: 'try:\n    result = 10 / 0\nexcept ____:\n    print("不能除以0")',
+                        answer: 'ZeroDivisionError',
+                        difficulty: 'easy',
+                        hint: '异常类型名',
+                        analysis: 'ZeroDivisionError是除零错误的具体异常类型。'
                     },
                     {
                         id: 4,
                         type: 'single_choice',
-                        question: 'raise语句的作用是？',
-                        options: ['捕获异常', '抛出异常', '忽略异常', '打印错误'],
-                        answer: 'B',
-                        difficulty: 'easy',
-                        analysis: 'raise用于主动抛出异常。'
+                        question: 'finally块的作用是？',
+                        options: ['一定有代码执行', '只在异常时执行', '在return之后执行', '在break之后执行'],
+                        answer: 'A',
+                        difficulty: 'medium',
+                        analysis: 'finally块无论是否发生异常都会执行。'
                     },
                     {
                         id: 5,
                         type: 'single_choice',
-                        question: '以下哪个是正确的异常处理结构？',
-                        options: ['try -> except -> finally', 'except -> try -> finally', 'try -> finally -> except', 'finally -> try -> except'],
-                        answer: 'A',
+                        question: 'raise关键字的作用是？',
+                        options: ['捕获异常', '抛出异常', '忽略异常', '结束程序'],
+                        answer: 'B',
                         difficulty: 'easy',
-                        analysis: '正确顺序是try -> except -> finally。'
+                        analysis: 'raise用于主动抛出异常。'
                     }
                 ]
             };
+            return allQuestions[topic] || [];
+        }
 
-            return allQuestions[topic] || allQuestions['Python基础'];
+        function loadTopicQuestions(topic, element) {
+            currentTopic = topic;
+            
+            document.querySelectorAll('.topic-item').forEach(item => item.classList.remove('active'));
+            
+            if (element) {
+                element.classList.add('active');
+            } else {
+                document.querySelector(`.topic-item:nth-child(1)`).classList.add('active');
+            }
+            
+            document.querySelector('.main-title').textContent = `${topic} - 练习题`;
+            
+            const topicQuestions = getMockQuestions(topic);
+            questions = topicQuestions || [];
+            
+            if (!questions || questions.length === 0) {
+                questions = getMockQuestions('Python基础');
+            }
+            
+            userAnswers = {};
+            showAnswerMode = false;
+            questionAnswers = {};
+            
+            const container = document.getElementById('quizContainer');
+            if (container) {
+                renderQuiz();
+            } else {
+                console.error('quizContainer element not found');
+            }
+            
+            document.getElementById('currentQuestion').textContent = '1';
+            document.getElementById('correctCount').textContent = '0';
+            document.getElementById('totalQuestions').textContent = questions.length;
+            document.getElementById('progressFill').style.width = '0%';
+            
+            console.log('Loaded questions for:', topic, 'Count:', questions.length);
+        }
+
+        let currentExam = null;
+        let examAnswers = {};
+        let examStartTime = null;
+        let examTimerInterval = null;
+
+        function switchGeneratorTab(tab) {
+            document.querySelectorAll('.generator-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.generator-panel').forEach(p => p.classList.remove('active'));
+            
+            if (tab === 'ai') {
+                document.querySelector('.generator-tab:nth-child(1)').classList.add('active');
+                document.getElementById('aiGeneratorPanel').classList.add('active');
+            } else {
+                document.querySelector('.generator-tab:nth-child(2)').classList.add('active');
+                document.getElementById('examGeneratorPanel').classList.add('active');
+            }
+        }
+
+        async function generateExam() {
+            const numQuestions = parseInt(document.getElementById('examQuestionCount').value);
+            const difficulty = document.getElementById('examDifficultySelect').value;
+
+            const resultDiv = document.getElementById('examResult');
+            resultDiv.style.display = 'block';
+            document.getElementById('examResultTitle').textContent = '正在生成试卷...';
+            document.getElementById('examQuestionsList').innerHTML = '<div style="color: var(--text-secondary);">请稍候...</div>';
+
+            try {
+                const params = new URLSearchParams({ num_questions: numQuestions });
+                if (difficulty) params.append('difficulty', difficulty);
+
+                const response = await fetch(`/api/exam/generate?${params}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.questions && result.questions.length > 0) {
+                    currentExam = result;
+                    examAnswers = {};
+                    examStartTime = new Date();
+
+                    startExamTimer();
+
+                    document.getElementById('examResultTitle').textContent = `试卷已生成 (${result.questions.length}题)`;
+
+                    renderExamQuestions(result.questions);
+                    
+                    // 滚动到试卷区域
+                    resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    document.getElementById('examResultTitle').textContent = '生成失败';
+                    document.getElementById('examQuestionsList').innerHTML = '<div style="color: var(--error-color);">无法生成试卷，请稍后重试</div>';
+                }
+            } catch (error) {
+                document.getElementById('examResultTitle').textContent = '生成失败';
+                document.getElementById('examQuestionsList').innerHTML = `<div style="color: var(--error-color);">生成失败：${error.message}</div>`;
+            }
+        }
+
+        function startExamTimer() {
+            if (examTimerInterval) clearInterval(examTimerInterval);
+
+            examTimerInterval = setInterval(() => {
+                const elapsed = Math.floor((new Date() - examStartTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('examTimer').textContent = `已用时: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function renderExamQuestions(questions) {
+            const container = document.getElementById('examQuestionsList');
+            let html = '';
+
+            questions.forEach((q, index) => {
+                const qId = q.question_id || (index + 1);
+
+                html += `<div class="quiz-card" style="margin-bottom: 16px;">
+                    <div class="quiz-card-header">
+                        <span class="question-type">${getQuestionTypeName(q.type)}</span>
+                        <span class="question-difficulty difficulty-${q.difficulty === '简单' ? 'easy' : q.difficulty === '中等' ? 'medium' : 'hard'}">${q.difficulty}</span>
+                    </div>
+                    <div class="question-text">${qId}. ${q.question}</div>`;
+
+                if (q.type === 'single_choice') {
+                    html += `<div class="options-list">`;
+                    const letters = ['A', 'B', 'C', 'D'];
+                    q.options.forEach((opt, i) => {
+                        html += `<div class="option-item" onclick="selectExamOption(${qId}, '${letters[i]}', this)">
+                            <span class="option-letter">${letters[i]}</span>
+                            <span class="option-text">${opt}</span>
+                        </div>`;
+                    });
+                    html += `</div>`;
+                } else if (q.type === 'fill_blank') {
+                    html += `<input type="text" class="fill-blank-input" id="exam-answer-${qId}" placeholder="请输入答案..." onchange="saveExamAnswer(${qId}, this.value)">`;
+                } else if (q.type === 'coding') {
+                    html += `<div class="code-input-area">
+                        <div class="code-input-label">请编写代码：</div>
+                        <textarea class="code-input" id="exam-answer-${qId}" placeholder="在这里编写代码..." onchange="saveExamAnswer(${qId}, this.value)"></textarea>
+                    </div>`;
+                } else if (q.type === 'true_false') {
+                    html += `<div class="options-list">
+                        <div class="option-item" onclick="selectExamOption(${qId}, 'true', this)">
+                            <span class="option-letter">T</span>
+                            <span class="option-text">正确</span>
+                        </div>
+                        <div class="option-item" onclick="selectExamOption(${qId}, 'false', this)">
+                            <span class="option-letter">F</span>
+                            <span class="option-text">错误</span>
+                        </div>
+                    </div>`;
+                } else if (q.type === 'multiple_choice') {
+                    html += `<div class="options-list">`;
+                    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                    q.options.forEach((opt, i) => {
+                        html += `<div class="option-item" onclick="toggleExamMultiOption(${qId}, '${letters[i]}', this)">
+                            <span class="option-letter">${letters[i]}</span>
+                            <span class="option-text">${opt}</span>
+                        </div>`;
+                    });
+                    html += `</div>
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">提示：多选题请选择所有正确答案</div>`;
+                }
+
+                html += `</div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function getQuestionTypeName(type) {
+            const typeMap = {
+                'single_choice': '单选题',
+                'multiple_choice': '多选题',
+                'fill_blank': '填空题',
+                'true_false': '判断题',
+                'coding': '编程题'
+            };
+            return typeMap[type] || type;
+        }
+
+        function selectExamOption(qId, value, element) {
+            document.querySelectorAll(`#examQuestionsList .quiz-card:nth-child(${currentExam.questions.findIndex(q => (q.question_id || currentExam.questions.indexOf(q) + 1) === qId) + 1}) .option-item`).forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            examAnswers[qId] = value;
+        }
+
+        function toggleExamMultiOption(qId, value, element) {
+            element.classList.toggle('selected');
+            if (!examAnswers[qId]) examAnswers[qId] = [];
+            if (Array.isArray(examAnswers[qId])) {
+                const idx = examAnswers[qId].indexOf(value);
+                if (idx > -1) {
+                    examAnswers[qId].splice(idx, 1);
+                } else {
+                    examAnswers[qId].push(value);
+                }
+            }
+        }
+
+        function saveExamAnswer(qId, value) {
+            examAnswers[qId] = value;
+        }
+
+        async function submitExam() {
+            if (!currentExam) {
+                alert('请先生成试卷！');
+                return;
+            }
+
+            if (examTimerInterval) {
+                clearInterval(examTimerInterval);
+                examTimerInterval = null;
+            }
+
+            try {
+                const response = await fetch('/api/exam/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        exam_id: currentExam.exam_id,
+                        answers: examAnswers
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.score !== undefined) {
+                    showExamResult(result);
+                } else {
+                    alert('提交失败，请重试！');
+                }
+            } catch (error) {
+                alert(`提交失败：${error.message}`);
+            }
+        }
+
+        function showExamResult(result) {
+            const container = document.getElementById('examQuestionsList');
+
+            let html = `<div style="text-align: center; padding: 20px; background: rgba(30,41,59,0.8); border-radius: 16px; margin-bottom: 20px;">
+                <div style="font-size: 48px; margin-bottom: 10px;">${result.score >= 60 ? '🎉' : '😢'}</div>
+                <div style="font-size: 32px; font-weight: 700; color: var(--primary-color);">${result.score}分</div>
+                <div style="font-size: 14px; color: var(--text-secondary); margin-top: 8px;">正确 ${result.correct_count}/${result.total_count} 题</div>
+            </div>`;
+
+            html += '<div style="margin-top: 20px;">';
+
+            if (result.results) {
+                result.results.forEach((r, index) => {
+                    const isCorrect = r.is_correct;
+                    html += `<div class="quiz-card" style="border-left: 4px solid ${isCorrect ? 'var(--success-color)' : 'var(--error-color)'};">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span style="font-weight: 600;">第${index + 1}题</span>
+                            <span style="color: ${isCorrect ? 'var(--success-color)' : 'var(--error-color)'}; font-weight: 600;">
+                                ${isCorrect ? '✓ 正确' : '✗ 错误'}
+                            </span>
+                        </div>
+                        <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">${r.question}</div>
+                        <div style="font-size: 13px; margin-bottom: 8px;">
+                            <span style="color: var(--text-secondary);">你的答案：</span>
+                            <span style="color: ${isCorrect ? 'var(--success-color)' : 'var(--error-color)'};">${formatAnswer(r.your_answer)}</span>
+                        </div>
+                        ${!isCorrect ? `<div style="font-size: 13px; margin-bottom: 8px;">
+                            <span style="color: var(--text-secondary);">正确答案：</span>
+                            <span style="color: var(--success-color);">${formatAnswer(r.correct_answer)}</span>
+                        </div>` : ''}
+                        <div style="font-size: 13px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; color: var(--text-secondary);">
+                            <strong>解析：</strong>${r.analysis || '无解析'}
+                        </div>
+                    </div>`;
+                });
+            }
+
+            html += '</div>';
+
+            container.innerHTML = html;
+            document.getElementById('examResultTitle').textContent = '试卷已完成';
+            document.getElementById('examTimer').textContent = '';
+        }
+
+        function formatAnswer(answer) {
+            if (Array.isArray(answer)) return answer.join(', ');
+            if (answer === null || answer === undefined) return '未作答';
+            return String(answer);
+        }
+
+        async function generateCustomQuestions() {
+            const topic = document.getElementById('customTopicInput').value.trim();
+            const difficulty = document.getElementById('difficultySelect').value;
+            const count = parseInt(document.getElementById('questionCountSelect').value);
+            
+            if (!topic) {
+                alert('请输入想要练习的知识点！');
+                return;
+            }
+
+            const resultDiv = document.getElementById('generatorResult');
+            resultDiv.classList.add('show');
+            resultDiv.innerHTML = `<div class="loading-indicator">正在生成 ${count} 道关于「${topic}」的练习题...</div>`;
+
+            try {
+                const response = await fetch('/api/quiz/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ topic, difficulty, count })
+                });
+
+                const result = await response.json();
+                
+                if (result.questions && result.questions.length > 0) {
+                    questions = result.questions;
+                    currentTopic = topic;
+                    userAnswers = {};
+                    showAnswerMode = false;
+                    questionAnswers = {};
+                    
+                    document.querySelector('.main-title').textContent = `${topic} - 练习题`;
+                    document.querySelector('.main-subtitle').textContent = `共 ${questions.length} 道题目，请完成以下练习`;
+                    
+                    renderQuiz();
+                    
+                    document.getElementById('currentQuestion').textContent = '1';
+                    document.getElementById('correctCount').textContent = '0';
+                    document.getElementById('totalQuestions').textContent = questions.length;
+                    document.getElementById('progressFill').style.width = '0%';
+                    
+                    // 滚动到题目区域
+                    document.getElementById('quizContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    
+                    resultDiv.innerHTML = `<div style="color: var(--success-color);">✓ 已生成 ${questions.length} 道关于「${topic}」的练习题！</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div style="color: var(--error-color);">抱歉，无法生成关于「${topic}」的练习题，请尝试其他知识点。</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div style="color: var(--error-color);">生成失败：${error.message}</div>`;
+            }
         }
 
         function renderQuiz() {
             const container = document.getElementById('quizContainer');
+            if (!container) return;
+            
             container.innerHTML = '';
-
+            
             questions.forEach((q, index) => {
                 const card = document.createElement('div');
-                card.className = 'question-card';
-                card.id = `question-${q.id}`;
-
+                card.className = 'quiz-card';
+                card.id = `question-${index}`;
+                
+                const showSingleAnswer = questionAnswers[index];
+                
                 let optionsHtml = '';
                 if (q.type === 'single_choice') {
-                    q.options.forEach((opt, optIndex) => {
-                        const letter = String.fromCharCode(65 + optIndex);
-                        const isSelected = userAnswers[q.id] === letter;
-                        const isCorrectAnswer = showAnswerMode && q.answer === letter;
-                        const isWrongAnswer = showAnswerMode && userAnswers[q.id] === letter && q.answer !== letter;
-                        
-                        optionsHtml += `
-                            <div class="option-item ${isSelected ? 'selected' : ''} ${isCorrectAnswer ? 'correct' : ''} ${isWrongAnswer ? 'incorrect' : ''}" 
-                                 onclick="selectOption(${q.id}, '${letter}')">
-                                <span class="option-letter">${letter}</span>
-                                <span class="option-text">${escapeHtml(opt)}</span>
-                            </div>
-                        `;
-                    });
+                    optionsHtml = `<div class="options-list">
+                        ${q.options.map((opt, i) => {
+                            const letter = String.fromCharCode(65 + i);
+                            const selected = userAnswers[index] === letter;
+                            const isCorrect = (showAnswerMode || showSingleAnswer) && q.answer === letter;
+                            const isIncorrect = (showAnswerMode || showSingleAnswer) && selected && q.answer !== letter;
+                            
+                            let className = 'option-item';
+                            if (selected) className += ' selected';
+                            if (isCorrect) className += ' correct';
+                            if (isIncorrect) className += ' incorrect';
+                            
+                            return `<div class="${className}" onclick="selectOption(${index}, '${letter}')">
+                                <div class="option-letter">${letter}</div>
+                                <div class="option-text">${opt}</div>
+                            </div>`;
+                        }).join('')}
+                    </div>`;
                 } else if (q.type === 'fill_blank') {
-                    const userAnswer = userAnswers[q.id] || '';
-                    const isCorrect = showAnswerMode && userAnswer === q.answer;
-                    const isWrong = showAnswerMode && userAnswer && userAnswer !== q.answer;
-                    optionsHtml = `
-                        <input type="text" 
-                               class="fill-blank-input ${isCorrect ? 'correct' : ''} ${isWrong ? 'incorrect' : ''}"
-                               value="${escapeHtml(userAnswer)}" 
-                               oninput="saveAnswer(${q.id}, this.value)"
-                               placeholder="请输入答案">
-                    `;
+                    const value = userAnswers[index] || '';
+                    const isCorrect = (showAnswerMode || showSingleAnswer) && value.toLowerCase().trim() === q.answer.toLowerCase().trim();
+                    const isIncorrect = (showAnswerMode || showSingleAnswer) && value && value.toLowerCase().trim() !== q.answer.toLowerCase().trim();
+                    
+                    let className = 'fill-blank-input';
+                    if (isCorrect) className += ' correct';
+                    if (isIncorrect) className += ' incorrect';
+                    
+                    optionsHtml = `<input type="text" class="${className}" 
+                        placeholder="请输入答案..." 
+                        value="${value}"
+                        oninput="updateFillBlank(${index}, this.value)"
+                        ${showAnswerMode ? 'disabled' : ''}>`;
                 } else if (q.type === 'coding') {
-                    const userAnswer = userAnswers[q.id] || q.codeTemplate;
-                    const isCorrect = showAnswerMode && userAnswer === q.answer;
-                    const isWrong = showAnswerMode && userAnswer && userAnswer !== q.answer;
-                    optionsHtml = `
-                        <div class="code-editor">
-                            <div class="code-header">
-                                <span class="code-lang">Python</span>
-                                <div class="code-actions">
-                                    <button class="code-btn" onclick="resetCode(${q.id})">重置</button>
-                                </div>
-                            </div>
-                            <textarea class="code-textarea ${isCorrect ? 'correct' : ''} ${isWrong ? 'incorrect' : ''}"
-                                      oninput="saveAnswer(${q.id}, this.value)"
-                                      id="code-${q.id}">${escapeHtml(userAnswer)}</textarea>
-                        </div>
-                        ${q.hint ? `<div class="hint-section"><div class="hint-title">💡 提示</div><div class="hint-text">${q.hint}</div></div>` : ''}
-                    `;
+                    const code = userAnswers[index] || q.codeTemplate.replace('____', '');
+                    optionsHtml = `<div class="code-input-area">
+                        <div class="code-input-label">请编写代码：</div>
+                        <textarea class="code-input" id="code-${index}"
+                            placeholder="在此输入代码..." 
+                            oninput="updateCodeAnswer(${index}, this.value)"
+                            ${showAnswerMode ? 'disabled' : ''}>${code}</textarea>
+                        ${q.hint ? `<div class="code-template">提示：${q.hint}</div>` : ''}
+                        <div id="output-${index}" class="code-output" style="display: none;"></div>
+                    </div>`;
                 }
-
+                
+                const difficultyClass = `difficulty-${q.difficulty}`;
+                const typeText = q.type === 'single_choice' ? '单选题' : 
+                                 q.type === 'fill_blank' ? '填空题' : '编程题';
+                
+                let analysisHtml = '';
+                if (showAnswerMode || showSingleAnswer) {
+                    analysisHtml = `<div class="analysis-section show">
+                        <div class="analysis-title">答案解析</div>
+                        <div class="analysis-text"><strong>正确答案：</strong>${q.answer}<br><br><strong>解析：</strong>${q.analysis}</div>
+                    </div>`;
+                }
+                
+                let actionsHtml = `<div class="question-actions">
+                    <button class="btn-show-answer" onclick="toggleSingleAnswer(${index})">
+                        ${showSingleAnswer ? '隐藏答案' : '显示答案'}
+                    </button>`;
+                
+                if (q.type === 'coding') {
+                    actionsHtml += `<button class="btn-run-code" onclick="runCode(${index})">
+                        运行代码
+                    </button>`;
+                }
+                
+                actionsHtml += `</div>`;
+                
                 card.innerHTML = `
-                    <div class="question-header">
-                        <span class="question-number">${index + 1}</span>
-                        <span class="question-type">${getTypeLabel(q.type)}</span>
-                        <span class="question-difficulty difficulty-${q.difficulty}">${getDifficultyLabel(q.difficulty)}</span>
+                    <div class="quiz-card-header">
+                        <span class="question-type">${typeText}</span>
+                        <span class="question-difficulty ${difficultyClass}">${q.difficulty === 'easy' ? '简单' : q.difficulty === 'medium' ? '中等' : '困难'}</span>
                     </div>
-                    <div class="question-text">${escapeHtml(q.question)}</div>
-                    <div class="options-list">${optionsHtml}</div>
-                    <div class="answer-section ${showAnswerMode ? 'visible' : ''}" id="answer-${q.id}">
-                        <div class="answer-title">✅ 正确答案与解析</div>
-                        <div class="answer-text">
-                            <strong>答案：</strong>${q.type === 'coding' ? '' : q.answer}
-                            ${q.analysis ? `<br><strong>解析：</strong>${q.analysis}` : ''}
-                        </div>
-                        ${q.type === 'coding' ? `<div class="answer-code"><pre>${escapeHtml(q.answer)}</pre></div>` : ''}
-                    </div>
+                    <div class="question-text">${index + 1}. ${q.question}</div>
+                    ${optionsHtml}
+                    ${actionsHtml}
+                    ${analysisHtml}
                 `;
-
+                
                 container.appendChild(card);
             });
-
-            updateStats();
         }
 
-        function getTypeLabel(type) {
-            const labels = {
-                'single_choice': '单选题',
-                'multiple_choice': '多选题',
-                'fill_blank': '填空题',
-                'coding': '编程题'
-            };
-            return labels[type] || type;
-        }
-
-        function getDifficultyLabel(difficulty) {
-            const labels = {
-                'easy': '简单',
-                'medium': '中等',
-                'hard': '困难'
-            };
-            return labels[difficulty] || difficulty;
-        }
-
-        function selectOption(questionId, option) {
-            if (showAnswerMode) return;
-            
-            userAnswers[questionId] = option;
+        function toggleSingleAnswer(index) {
+            questionAnswers[index] = !questionAnswers[index];
             renderQuiz();
         }
 
-        function saveAnswer(questionId, value) {
-            if (showAnswerMode) return;
-            userAnswers[questionId] = value;
-        }
-
-        function resetCode(questionId) {
-            const q = questions.find(q => q.id === questionId);
-            if (q && q.codeTemplate) {
-                document.getElementById(`code-${questionId}`).value = q.codeTemplate;
-                userAnswers[questionId] = q.codeTemplate;
+        async function runCode(index) {
+            const code = document.getElementById(`code-${index}`).value;
+            const outputDiv = document.getElementById(`output-${index}`);
+            
+            if (!code.trim()) {
+                outputDiv.textContent = '请先输入代码';
+                outputDiv.className = 'code-output error';
+                outputDiv.style.display = 'block';
+                return;
+            }
+            
+            outputDiv.textContent = '运行中...';
+            outputDiv.className = 'code-output';
+            outputDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/code/run', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ code })
+                });
+                
+                const result = await response.json();
+                
+                if (result.output) {
+                    outputDiv.textContent = result.output;
+                    outputDiv.className = 'code-output success';
+                } else if (result.error) {
+                    outputDiv.textContent = result.error;
+                    outputDiv.className = 'code-output error';
+                }
+            } catch (error) {
+                outputDiv.textContent = `运行失败：${error.message}`;
+                outputDiv.className = 'code-output error';
             }
         }
 
-        function showAnswers() {
-            showAnswerMode = true;
+        function selectOption(questionIndex, letter) {
+            if (showAnswerMode) return;
+            userAnswers[questionIndex] = letter;
             renderQuiz();
-            calculateScore();
+            updateProgress();
+        }
+
+        function updateFillBlank(questionIndex, value) {
+            if (showAnswerMode) return;
+            userAnswers[questionIndex] = value;
+            updateProgress();
+        }
+
+        function updateCodeAnswer(questionIndex, code) {
+            if (showAnswerMode) return;
+            userAnswers[questionIndex] = code;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const total = questions.length;
+            const answered = Object.keys(userAnswers).length;
+            const progress = total > 0 ? (answered / total) * 100 : 0;
+            
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('currentQuestion').textContent = answered > 0 ? `${answered}/${total}` : '未开始';
+            
+            let correct = 0;
+            questions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                if (userAnswer === undefined || userAnswer === null || userAnswer === '') return;
+                
+                if (q.type === 'single_choice' && userAnswer === q.answer) {
+                    correct++;
+                } else if (q.type === 'fill_blank' && userAnswer.toLowerCase().trim() === q.answer.toLowerCase().trim()) {
+                    correct++;
+                } else if (q.type === 'coding' && userAnswer.trim() === q.answer.trim()) {
+                    correct++;
+                }
+            });
+            document.getElementById('correctCount').textContent = correct;
         }
 
         function submitQuiz() {
             showAnswerMode = true;
             renderQuiz();
             
-            const score = calculateScore();
-            showResultModal(score);
-            
-            // 保存练习历史
-            saveQuizHistory(score);
-        }
-
-        function saveQuizHistory(score) {
-            const record = {
-                id: 'history_' + Date.now(),
-                topic: currentTopic,
-                score: score,
-                total: questions.length,
-                timestamp: new Date().toLocaleString('zh-CN')
-            };
-            
-            // 从localStorage加载历史记录
-            const saved = localStorage.getItem('quizHistory');
-            if (saved) {
-                quizHistory = JSON.parse(saved);
-            }
-            
-            // 添加新记录到开头
-            quizHistory.unshift(record);
-            
-            // 最多保留20条历史记录
-            if (quizHistory.length > 20) {
-                quizHistory = quizHistory.slice(0, 20);
-            }
-            
-            // 保存到localStorage
-            localStorage.setItem('quizHistory', JSON.stringify(quizHistory));
-            
-            // 更新历史记录列表
-            renderHistory();
-        }
-
-        function loadQuizHistory() {
-            const saved = localStorage.getItem('quizHistory');
-            if (saved) {
-                quizHistory = JSON.parse(saved);
-            } else {
-                // 添加一些模拟历史记录
-                quizHistory = [
-                    { id: 'h1', topic: 'Python基础', score: 8, total: 10, timestamp: '2024-01-15 14:30' },
-                    { id: 'h2', topic: '条件判断', score: 7, total: 8, timestamp: '2024-01-14 10:15' },
-                    { id: 'h3', topic: '循环结构', score: 6, total: 10, timestamp: '2024-01-13 16:45' },
-                    { id: 'h4', topic: 'Python基础', score: 9, total: 10, timestamp: '2024-01-12 09:20' }
-                ];
-                localStorage.setItem('quizHistory', JSON.stringify(quizHistory));
-            }
-            renderHistory();
-        }
-
-        function renderHistory() {
-            const list = document.getElementById('historyList');
-            if (!list) return;
-            
-            if (quizHistory.length === 0) {
-                list.innerHTML = '<div style="text-align: center; padding: 16px; color: var(--text-secondary); font-size: 12px;">暂无练习记录</div>';
-                return;
-            }
-            
-            list.innerHTML = quizHistory.map(record => `
-                <div class="history-item">
-                    <div class="history-info">
-                        <div class="history-topic">${record.topic}</div>
-                        <div class="history-time">${record.timestamp}</div>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span class="history-score">${record.score}/${record.total}</span>
-                        <div class="history-delete">
-                            <button class="btn-delete-history" onclick="deleteHistory('${record.id}')">×</button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function deleteHistory(id) {
-            quizHistory = quizHistory.filter(h => h.id !== id);
-            localStorage.setItem('quizHistory', JSON.stringify(quizHistory));
-            renderHistory();
-        }
-
-        function toggleHistory() {
-            const list = document.getElementById('historyList');
-            const icon = document.querySelector('.toggle-icon');
-            
-            if (list.style.display === 'none') {
-                list.style.display = 'block';
-                icon.classList.add('rotated');
-            } else {
-                list.style.display = 'none';
-                icon.classList.remove('rotated');
-            }
-        }
-
-        function calculateScore() {
+            const total = questions.length;
             let correct = 0;
+            let wrong = 0;
             
-            questions.forEach(q => {
-                const userAnswer = userAnswers[q.id];
-                if (userAnswer && String(userAnswer).trim().toLowerCase() === String(q.answer).trim().toLowerCase()) {
+            questions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                if (q.type === 'single_choice' && userAnswer === q.answer) {
                     correct++;
+                } else if (q.type === 'fill_blank' && userAnswer && userAnswer.toLowerCase().trim() === q.answer.toLowerCase().trim()) {
+                    correct++;
+                } else if (q.type === 'coding' && userAnswer && userAnswer.trim() === q.answer.trim()) {
+                    correct++;
+                } else {
+                    wrong++;
                 }
             });
-
-            document.getElementById('correctCount').textContent = correct;
-            document.getElementById('progressFill').style.width = `${(correct / questions.length) * 100}%`;
             
-            return { correct, total: questions.length };
-        }
-
-        function updateStats() {
-            document.getElementById('totalQuestions').textContent = questions.length;
-            document.getElementById('currentQuestion').textContent = questions.length;
-        }
-
-        function showResultModal(score) {
-            const modal = document.getElementById('resultModal');
-            const overlay = document.getElementById('overlay');
+            const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
             
-            const percentage = Math.round((score.correct / score.total) * 100);
-            document.getElementById('resultScore').textContent = `${score.correct}/${score.total}`;
+            document.getElementById('resultScore').textContent = `${correct}/${total}`;
+            document.getElementById('resultDesc').textContent = `正确率 ${rate}%，${correct}道正确，${wrong}道错误`;
             
-            let icon = '🎉';
-            let desc = '继续加油！';
-            
-            if (percentage >= 90) {
-                icon = '🏆';
-                desc = '太棒了！你掌握得很好！';
-            } else if (percentage >= 70) {
-                icon = '👍';
-                desc = '做得不错！继续努力！';
-            } else if (percentage >= 60) {
-                icon = '💪';
-                desc = '及格了，再接再厉！';
+            if (rate >= 90) {
+                document.getElementById('resultIcon').textContent = '🎉';
+                document.getElementById('resultTitle').textContent = '太棒了！';
+            } else if (rate >= 70) {
+                document.getElementById('resultIcon').textContent = '👍';
+                document.getElementById('resultTitle').textContent = '还不错！';
+            } else if (rate >= 50) {
+                document.getElementById('resultIcon').textContent = '💪';
+                document.getElementById('resultTitle').textContent = '继续加油！';
+            } else {
+                document.getElementById('resultIcon').textContent = '📚';
+                document.getElementById('resultTitle').textContent = '需要多练习！';
             }
             
-            document.getElementById('resultIcon').textContent = icon;
-            document.getElementById('resultDesc').textContent = desc;
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('resultModal').classList.add('show');
             
-            modal.classList.add('show');
-            overlay.classList.add('active');
+            saveQuizHistory(currentTopic, correct, total);
+        }
+
+        function showAnswers() {
+            submitQuiz();
         }
 
         function closeResultModal() {
-            document.getElementById('resultModal').classList.remove('show');
             document.getElementById('overlay').classList.remove('active');
+            document.getElementById('resultModal').classList.remove('show');
         }
 
-        function restartQuiz() {
+        function retryQuiz() {
+            closeResultModal();
             userAnswers = {};
             showAnswerMode = false;
-            closeResultModal();
+            questionAnswers = {};
             renderQuiz();
+            updateProgress();
         }
 
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
+        function toggleHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.classList.toggle('expanded');
+            
+            const toggleIcon = document.querySelector('.toggle-icon');
+            toggleIcon.style.transform = historyList.classList.contains('expanded') ? 'rotate(180deg)' : '';
         }
 
-        // 等待DOM完全加载后再执行
+        function saveQuizHistory(topic, correct, total) {
+            const history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+            history.unshift({
+                id: Date.now(),
+                topic,
+                correct,
+                total,
+                date: new Date().toISOString()
+            });
+            localStorage.setItem('quizHistory', JSON.stringify(history.slice(0, 50)));
+            loadQuizHistory();
+        }
+
+        function loadQuizHistory() {
+            const history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div style="padding: 12px; color: var(--text-secondary); font-size: 12px;">暂无练习记录</div>';
+                return;
+            }
+            
+            historyList.innerHTML = history.slice(0, 10).map(item => {
+                const date = new Date(item.date);
+                const dateStr = `${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+                const rate = Math.round((item.correct / item.total) * 100);
+                
+                return `<div class="history-item">
+                    <div class="history-item-topic">${item.topic}</div>
+                    <div class="history-item-stats">
+                        <span>✓ ${item.correct}/${item.total}</span>
+                        <span>${rate}%</span>
+                        <span>${dateStr}</span>
+                    </div>
+                    <button class="history-item-delete" onclick="deleteHistoryItem(${item.id})">删除</button>
+                </div>`;
+            }).join('');
+        }
+
+        function deleteHistoryItem(id) {
+            let history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+            history = history.filter(item => item.id !== id);
+            localStorage.setItem('quizHistory', JSON.stringify(history));
+            loadQuizHistory();
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             loadUserInfo();
             loadTopicQuestions('Python基础');
             loadQuizHistory();
             
-            // 调试：检查容器是否存在
             const container = document.getElementById('quizContainer');
             console.log('quizContainer exists:', container !== null);
             console.log('Initial questions count:', questions.length);
-            
-            // 如果没有题目，显示提示
-            if (!container) {
-                alert('错误：未找到题目容器');
-            } else if (questions.length === 0) {
-                container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--text-secondary);">暂无题目数据</div>';
-            }
         });
     </script>
 </body>

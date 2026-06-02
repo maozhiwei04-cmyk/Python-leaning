@@ -2166,6 +2166,81 @@ async def get_question_bank(
     
     return {"questions": questions}
 
+@app.post("/api/quiz/generate")
+async def generate_quiz_questions(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """根据用户输入的知识点生成练习题"""
+    topic = request.get("topic", "")
+    difficulty = request.get("difficulty", "all")
+    count = request.get("count", 10)
+    
+    if not topic:
+        return {"error": "请输入知识点", "questions": []}
+    
+    print(f"正在生成关于'{topic}'的练习题，数量={count}，难度={difficulty}")
+    
+    system_prompt = f"""你是一个专业的Python题目生成器。请针对"{topic}"这个知识点，生成{count}道练习题。
+
+要求：
+1. 题目要有实用性，与实际编程相关
+2. 难度适中，适合学习者巩固知识
+3. 包含多种题型：单选题、填空题、编程题
+4. 每道题要有正确答案和详细解析
+5. 答案要明确，不能有歧义
+6. 必须生成恰好{count}道题目，不要多也不要少
+
+请以JSON格式返回题目，格式如下：
+{{
+    "questions": [
+        {{
+            "type": "single_choice",
+            "question": "题目内容",
+            "options": ["选项A", "选项B", "选项C", "选项D"],
+            "answer": "正确答案",
+            "difficulty": "easy",
+            "analysis": "答案解析"
+        }}
+    ]
+}}
+
+只返回JSON，不要有其他文字。确保返回恰好{count}道题目。"""
+    
+    prompt = f"请为'{topic}'这个Python知识点生成恰好{count}道练习题。"
+    
+    try:
+        result = await call_spark_api(prompt, system_prompt)
+        print(f"AI返回结果：{result[:200]}...")
+        
+        import json
+        import re
+        
+        json_match = re.search(r'\{[\s\S]*"questions"[\s\S]*\}', result)
+        if json_match:
+            json_str = json_match.group()
+            data = json.loads(json_str)
+            questions = data.get("questions", [])
+            
+            print(f"AI返回的题目数量: {len(questions)}")
+            
+            if questions:
+                filtered_questions = []
+                for i, q in enumerate(questions, 1):
+                    q["id"] = i
+                    if difficulty != "all" and q.get("difficulty") != difficulty:
+                        continue
+                    filtered_questions.append(q)
+                
+                final_questions = filtered_questions[:count]
+                print(f"筛选后的题目数量: {len(final_questions)}")
+                return {"questions": final_questions, "topic": topic}
+        
+        return {"error": "无法生成题目，请稍后重试", "questions": []}
+    except Exception as e:
+        print(f"生成题目出错：{str(e)}")
+        return {"error": f"生成失败：{str(e)}", "questions": []}
+
 @app.post("/api/exam/generate")
 async def generate_exam(
     num_questions: int = Query(10, description="题目数量"),
