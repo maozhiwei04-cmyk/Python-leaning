@@ -363,6 +363,70 @@ def init_db():
         )
     ''')
     
+    # 错题本表
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS wrong_answers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            topic TEXT NOT NULL,
+            question TEXT NOT NULL,
+            options TEXT,
+            correct_answer TEXT NOT NULL,
+            user_answer TEXT NOT NULL,
+            analysis TEXT,
+            question_type TEXT NOT NULL DEFAULT 'single_choice',
+            is_reviewed BOOLEAN DEFAULT FALSE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+
+    # 题目历史记录表
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS question_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            topic TEXT NOT NULL,
+            questions_data TEXT NOT NULL,
+            question_types TEXT,
+            difficulty TEXT DEFAULT 'all',
+            count INTEGER DEFAULT 10,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+
+    # 做题进度自动保存表
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS user_answers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            topic TEXT NOT NULL,
+            question_index INTEGER NOT NULL,
+            answer TEXT,
+            is_correct BOOLEAN DEFAULT FALSE,
+            question_data TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, topic, question_index),
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+
+    # 每日学习时间表
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS daily_learning_time (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            date TEXT NOT NULL,
+            duration_minutes INTEGER DEFAULT 0,
+            note TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, date),
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    ''')
+
     # 添加初始admin用户（如果不存在）
     cursor.execute("SELECT id FROM users WHERE username = 'admin'")
     if not cursor.fetchone():
@@ -1505,45 +1569,63 @@ async def run_code(
     current_user: dict = Depends(get_current_user)
 ):
     code = request.get("code", "")
-    """在线执行Python代码"""
-    import io
-    import sys
-    import traceback
-
-    old_stdout = sys.stdout
-    old_stderr = sys.stderr
-    sys.stdout = io.StringIO()
-    sys.stderr = io.StringIO()
+    """在线执行Python代码（使用子进程隔离执行，带超时保护）"""
+    import subprocess
+    import tempfile
+    import time
 
     result = {
         "success": True,
         "output": "",
         "error": "",
-        "return_value": None
+        "return_value": None,
+        "execution_time_ms": 0
     }
 
+    if not code.strip():
+        result["success"] = False
+        result["error"] = "请输入代码"
+        return result
+
+    start_time = time.time()
     try:
-        exec_globals = {}
-        exec(code, exec_globals)
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False, encoding='utf-8') as f:
+            f.write(code)
+            temp_path = f.name
 
-        stdout_output = sys.stdout.getvalue()
-        stderr_output = sys.stderr.getvalue()
+        proc = subprocess.run(
+            ["python", temp_path],
+            capture_output=True,
+            text=True,
+            timeout=5
+        )
 
-        if stdout_output:
-            result["output"] = stdout_output
-        if stderr_output:
-            result["error"] = stderr_output
+        elapsed = int((time.time() - start_time) * 1000)
+        result["execution_time_ms"] = elapsed
+
+        if proc.stdout:
+            result["output"] = proc.stdout.rstrip()
+        if proc.stderr:
+            result["error"] = proc.stderr.rstrip()
             result["success"] = False
 
-        if "result" in exec_globals:
-            result["return_value"] = repr(exec_globals["result"])
+        if proc.returncode == 0 and not proc.stderr:
+            result["success"] = True
 
+    except subprocess.TimeoutExpired:
+        result["success"] = False
+        result["error"] = "代码执行超时（超过5秒），请检查是否有无限循环"
+        result["execution_time_ms"] = int((time.time() - start_time) * 1000)
     except Exception as e:
         result["success"] = False
-        result["error"] = f"{type(e).__name__}: {str(e)}\n{traceback.format_exc()}"
+        result["error"] = f"执行出错：{str(e)}"
+        result["execution_time_ms"] = int((time.time() - start_time) * 1000)
     finally:
-        sys.stdout = old_stdout
-        sys.stderr = old_stderr
+        try:
+            if temp_path:
+                os.unlink(temp_path)
+        except:
+            pass
 
     # 保存代码提交记录
     conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
@@ -1552,29 +1634,29 @@ async def run_code(
         "INSERT INTO code_submissions (user_id, code, result, is_correct) VALUES (?, ?, ?, ?)",
         (current_user["id"], code, json.dumps(result), result["success"])
     )
-    
+
     # 更新用户的完成练习数和练习时长
     cursor.execute(
         "UPDATE users SET completed_exercises = completed_exercises + 1, total_practice_time = total_practice_time + 5 WHERE id = ?",
         (current_user["id"],)
     )
-    
+
     # 获取更新后的用户数据
     cursor.execute("SELECT completed_exercises, total_practice_time FROM users WHERE id = ?", (current_user["id"],))
     user_data = cursor.fetchone()
     exercises = user_data[0]
     practice_time = user_data[1]
-    
+
     # 获取用户掌握的知识点数
     cursor.execute("SELECT COUNT(*) FROM learning_progress WHERE user_id = ? AND status = '已掌握'", (current_user["id"],))
     topics = cursor.fetchone()[0]
-    
+
     # 计算新的学习等级
     new_level = calculate_learning_level(exercises, topics, practice_time)
-    
+
     # 更新学习等级
     cursor.execute("UPDATE users SET learning_level = ? WHERE id = ?", (new_level, current_user["id"]))
-    
+
     conn.commit()
     conn.close()
 
@@ -2175,21 +2257,40 @@ async def generate_quiz_questions(
     topic = request.get("topic", "")
     difficulty = request.get("difficulty", "all")
     count = request.get("count", 10)
+    question_types = request.get("question_types", ["single_choice", "multiple_choice", "fill_blank", "true_false", "coding"])
+
+    if not question_types:
+        question_types = ["single_choice", "multiple_choice", "fill_blank", "true_false", "coding"]
     
     if not topic:
         return {"error": "请输入知识点", "questions": []}
     
     print(f"正在生成关于'{topic}'的练习题，数量={count}，难度={difficulty}")
     
+    type_names = {
+        "single_choice": "单选题",
+        "multiple_choice": "多选题",
+        "fill_blank": "填空题",
+        "true_false": "判断题",
+        "coding": "编程题"
+    }
+    types_desc = "、".join([type_names.get(t, t) for t in question_types])
+
     system_prompt = f"""你是一个专业的Python题目生成器。请针对"{topic}"这个知识点，生成{count}道练习题。
 
 要求：
 1. 题目要有实用性，与实际编程相关
 2. 难度适中，适合学习者巩固知识
-3. 包含多种题型：单选题、填空题、编程题
+3. 只生成以下题型：{types_desc}
 4. 每道题要有正确答案和详细解析
 5. 答案要明确，不能有歧义
 6. 必须生成恰好{count}道题目，不要多也不要少
+7. 编程题必须包含完整的问题描述，说明需要编写什么功能的代码
+8. 编程题的code_template字段提供代码框架和注释引导，answer字段提供完整可运行的标准答案
+9. 编程题的analysis字段详细解释解题思路和关键代码
+10. 多选题的options为选项数组，answers为正确答案数组（可能多个）
+11. 判断题的answer为true或false
+12. 填空题的blanks为空白占位符数组，answers为对应答案数组
 
 请以JSON格式返回题目，格式如下：
 {{
@@ -2198,9 +2299,40 @@ async def generate_quiz_questions(
             "type": "single_choice",
             "question": "题目内容",
             "options": ["选项A", "选项B", "选项C", "选项D"],
-            "answer": "正确答案",
+            "answer": "正确答案（选项字母如A/B/C/D）",
+            "difficulty": "easy/medium/hard",
+            "analysis": "详细答案解析"
+        }},
+        {{
+            "type": "multiple_choice",
+            "question": "题目内容",
+            "options": ["选项A", "选项B", "选项C", "选项D"],
+            "answers": ["A", "C"],
+            "difficulty": "medium",
+            "analysis": "详细答案解析"
+        }},
+        {{
+            "type": "fill_blank",
+            "question": "包含____的填空题",
+            "blanks": ["第一个空", "第二个空"],
+            "answers": ["答案1", "答案2"],
             "difficulty": "easy",
-            "analysis": "答案解析"
+            "analysis": "详细答案解析"
+        }},
+        {{
+            "type": "true_false",
+            "question": "判断对错的题目",
+            "answer": true,
+            "difficulty": "easy",
+            "analysis": "详细答案解析"
+        }},
+        {{
+            "type": "coding",
+            "question": "完整的问题描述，说明需要实现什么功能、输入输出要求",
+            "code_template": "def solve():\\\\n    # 在这里编写你的代码\\\\n    pass",
+            "answer": "def solve():\\\\n    # 完整可运行的正确代码\\\\n    return result",
+            "difficulty": "medium",
+            "analysis": "解题思路：首先...然后...关键点在于..."
         }}
     ]
 }}
@@ -2230,10 +2362,36 @@ async def generate_quiz_questions(
                     q["id"] = i
                     if difficulty != "all" and q.get("difficulty") != difficulty:
                         continue
+                    # 确保options是数组格式
+                    q_type = q.get("type", "")
+                    if q_type in ("single_choice", "multiple_choice"):
+                        opts = q.get("options", [])
+                        if isinstance(opts, str):
+                            # AI可能返回了字符串格式的选项，尝试拆分
+                            opts = [o.strip() for o in opts.replace("A.", "\nA.").replace("B.", "\nB.").replace("C.", "\nC.").replace("D.", "\nD.").split("\n") if o.strip() and len(o.strip()) > 2]
+                            if len(opts) < 2:
+                                opts = ["选项A", "选项B", "选项C", "选项D"]
+                        elif not isinstance(opts, list) or len(opts) < 2:
+                            opts = ["选项A", "选项B", "选项C", "选项D"]
+                        q["options"] = opts
                     filtered_questions.append(q)
                 
                 final_questions = filtered_questions[:count]
                 print(f"筛选后的题目数量: {len(final_questions)}")
+
+                # 自动保存到历史记录
+                try:
+                    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+                    cursor = conn.cursor()
+                    cursor.execute(
+                        "INSERT INTO question_history (user_id, topic, questions_data, question_types, difficulty, count) VALUES (?, ?, ?, ?, ?, ?)",
+                        (current_user["id"], topic, json.dumps(final_questions), json.dumps(question_types), difficulty, len(final_questions))
+                    )
+                    conn.commit()
+                    conn.close()
+                except:
+                    pass
+
                 return {"questions": final_questions, "topic": topic}
         
         return {"error": "无法生成题目，请稍后重试", "questions": []}
@@ -2377,6 +2535,7 @@ async def submit_exam(
             "question_id": q_id,
             "type": q["type"],
             "question": q["question"],
+            "topic": q.get("topic", ""),
             "your_answer": user_answer,
             "correct_answer": q.get("answer") or q.get("answers"),
             "is_correct": is_correct,
@@ -2385,7 +2544,7 @@ async def submit_exam(
     
     # 计算百分制分数
     percentage_score = int((score / total) * 100)
-    
+
     # 更新用户统计
     conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
     cursor = conn.cursor()
@@ -2393,6 +2552,23 @@ async def submit_exam(
         "UPDATE users SET completed_exercises = completed_exercises + 1, total_practice_time = total_practice_time + 10 WHERE id = ?",
         (current_user["id"],)
     )
+
+    # 保存错题到错题本
+    for r in results:
+        if not r["is_correct"]:
+            cursor.execute(
+                "INSERT INTO wrong_answers (user_id, topic, question, correct_answer, user_answer, analysis, question_type) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    current_user["id"],
+                    r.get("topic", ""),
+                    r["question"],
+                    str(r.get("correct_answer", "")),
+                    str(r.get("your_answer", "")),
+                    r.get("analysis", ""),
+                    r.get("type", "single_choice")
+                )
+            )
+
     conn.commit()
     conn.close()
     
@@ -2684,6 +2860,460 @@ async def get_learning_statistics(current_user: dict = Depends(get_current_user)
         "last_progress_date": last_progress or "从未更新进度"
     }
 
+@app.get("/api/questions/history")
+async def get_question_history(
+    page: int = Query(1, description="页码"),
+    page_size: int = Query(10, description="每页数量"),
+    current_user: dict = Depends(get_current_user)
+):
+    """获取用户生成的题目历史记录"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    offset = (page - 1) * page_size
+    cursor.execute(
+        "SELECT id, topic, question_types, difficulty, count, created_at FROM question_history WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
+        (current_user["id"], page_size, offset)
+    )
+    rows = cursor.fetchall()
+    cursor.execute("SELECT COUNT(*) FROM question_history WHERE user_id = ?", (current_user["id"],))
+    total = cursor.fetchone()[0]
+    conn.close()
+
+    history = []
+    for row in rows:
+        history.append({
+            "id": row[0],
+            "topic": row[1],
+            "question_types": json.loads(row[2]) if row[2] else [],
+            "difficulty": row[3],
+            "count": row[4],
+            "created_at": row[5]
+        })
+    return {"history": history, "total": total, "page": page, "page_size": page_size}
+
+@app.get("/api/questions/history/{history_id}")
+async def get_question_history_detail(
+    history_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    """获取单条历史记录的完整题目数据"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, topic, questions_data, question_types, difficulty, count, created_at FROM question_history WHERE id = ? AND user_id = ?",
+        (history_id, current_user["id"])
+    )
+    row = cursor.fetchone()
+    conn.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="历史记录不存在")
+    return {
+        "id": row[0],
+        "topic": row[1],
+        "questions": json.loads(row[2]),
+        "question_types": json.loads(row[3]) if row[3] else [],
+        "difficulty": row[4],
+        "count": row[5],
+        "created_at": row[6]
+    }
+
+@app.delete("/api/questions/history/{history_id}")
+async def delete_question_history(
+    history_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    """删除历史记录"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM question_history WHERE id = ? AND user_id = ?", (history_id, current_user["id"]))
+    conn.commit()
+    conn.close()
+    return {"message": "已删除"}
+
+@app.post("/api/questions/history")
+async def save_question_history(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """保存生成的题目到历史记录"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO question_history (user_id, topic, questions_data, question_types, difficulty, count) VALUES (?, ?, ?, ?, ?, ?)",
+        (
+            current_user["id"],
+            request.get("topic", ""),
+            json.dumps(request.get("questions", [])),
+            json.dumps(request.get("question_types", [])),
+            request.get("difficulty", "all"),
+            request.get("count", 10)
+        )
+    )
+    conn.commit()
+    history_id = cursor.lastrowid
+    conn.close()
+    return {"id": history_id, "message": "已保存"}
+
+@app.get("/api/wrong-answers")
+async def get_wrong_answers(
+    topic: str = Query(None, description="按知识点筛选"),
+    reviewed: str = Query(None, description="是否已复习 true/false"),
+    current_user: dict = Depends(get_current_user)
+):
+    """获取错题本"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+
+    query = "SELECT id, topic, question, options, correct_answer, user_answer, analysis, question_type, is_reviewed, created_at FROM wrong_answers WHERE user_id = ?"
+    params = [current_user["id"]]
+
+    if topic:
+        query += " AND topic = ?"
+        params.append(topic)
+    if reviewed is not None:
+        query += " AND is_reviewed = ?"
+        params.append(reviewed.lower() == "true")
+
+    query += " ORDER BY created_at DESC"
+    cursor.execute(query, params)
+    rows = cursor.fetchall()
+    conn.close()
+
+    wrong_list = []
+    for row in rows:
+        wrong_list.append({
+            "id": row[0],
+            "topic": row[1],
+            "question": row[2],
+            "options": json.loads(row[3]) if row[3] else None,
+            "correct_answer": row[4],
+            "user_answer": row[5],
+            "analysis": row[6],
+            "question_type": row[7],
+            "is_reviewed": bool(row[8]),
+            "created_at": row[9]
+        })
+    return {"wrong_answers": wrong_list}
+
+@app.post("/api/wrong-answers/add")
+async def add_wrong_answers(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """批量添加错题"""
+    wrong_list = request.get("wrong_answers", [])
+    if not wrong_list:
+        return {"message": "没有需要添加的错题"}
+
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    added = 0
+    for wa in wrong_list:
+        cursor.execute(
+            "INSERT INTO wrong_answers (user_id, topic, question, options, correct_answer, user_answer, analysis, question_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                current_user["id"],
+                wa.get("topic", ""),
+                wa.get("question", ""),
+                json.dumps(wa.get("options")) if wa.get("options") else None,
+                str(wa.get("correct_answer", "")),
+                str(wa.get("user_answer", "")),
+                wa.get("analysis", ""),
+                wa.get("question_type", "single_choice")
+            )
+        )
+        added += 1
+    conn.commit()
+    conn.close()
+    return {"message": f"已添加{added}道错题", "count": added}
+
+@app.put("/api/wrong-answers/review/{wrong_id}")
+async def mark_wrong_reviewed(
+    wrong_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    """标记错题已复习"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE wrong_answers SET is_reviewed = TRUE WHERE id = ? AND user_id = ?",
+        (wrong_id, current_user["id"])
+    )
+    conn.commit()
+    conn.close()
+    return {"message": "已标记为已复习"}
+
+@app.get("/api/user/answers")
+async def get_user_answers(
+    topic: str = Query(..., description="知识点"),
+    current_user: dict = Depends(get_current_user)
+):
+    """获取自动保存的做题答案"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT question_index, answer, is_correct, question_data FROM user_answers WHERE user_id = ? AND topic = ? ORDER BY question_index",
+        (current_user["id"], topic)
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    answers = {}
+    for row in rows:
+        answers[str(row[0])] = {
+            "answer": row[1],
+            "is_correct": row[2],
+            "question_data": json.loads(row[3]) if row[3] else None
+        }
+    return {"answers": answers, "topic": topic}
+
+@app.post("/api/user/answers")
+async def save_user_answers(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """保存/更新做题答案（自动保存）"""
+    topic = request.get("topic", "")
+    answers = request.get("answers", {})
+
+    if not topic:
+        return {"error": "请指定知识点"}
+
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    saved = 0
+    for idx, ans_data in answers.items():
+        cursor.execute(
+            """INSERT INTO user_answers (user_id, topic, question_index, answer, is_correct, question_data, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+               ON CONFLICT(user_id, topic, question_index) DO UPDATE SET
+               answer = excluded.answer,
+               is_correct = excluded.is_correct,
+               question_data = excluded.question_data,
+               updated_at = CURRENT_TIMESTAMP""",
+            (
+                current_user["id"],
+                topic,
+                int(idx),
+                str(ans_data.get("answer", "")) if ans_data.get("answer") is not None else "",
+                bool(ans_data.get("is_correct", False)),
+                json.dumps(ans_data.get("question_data")) if ans_data.get("question_data") else None
+            )
+        )
+        saved += 1
+    conn.commit()
+    conn.close()
+    return {"message": f"已保存{saved}条答案", "count": saved}
+
+@app.get("/api/learning-time")
+async def get_learning_time(
+    days: int = Query(7, description="查询最近天数"),
+    current_user: dict = Depends(get_current_user)
+):
+    """获取每日学习时间记录"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    start_date = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
+    cursor.execute(
+        "SELECT date, duration_minutes, note FROM daily_learning_time WHERE user_id = ? AND date >= ? ORDER BY date ASC",
+        (current_user["id"], start_date)
+    )
+    rows = cursor.fetchall()
+    conn.close()
+
+    records = []
+    total_minutes = 0
+    for row in rows:
+        records.append({"date": row[0], "duration_minutes": row[1], "note": row[2]})
+        total_minutes += row[1]
+    return {"records": records, "total_minutes": total_minutes, "days": days}
+
+@app.post("/api/learning-time")
+async def add_learning_time(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """添加/更新每日学习时间"""
+    date = request.get("date", datetime.now().strftime("%Y-%m-%d"))
+    duration = request.get("duration_minutes", 0)
+    note = request.get("note", "")
+
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    cursor.execute(
+        """INSERT INTO daily_learning_time (user_id, date, duration_minutes, note)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(user_id, date) DO UPDATE SET
+           duration_minutes = duration_minutes + excluded.duration_minutes,
+           note = CASE WHEN excluded.note != '' THEN excluded.note ELSE daily_learning_time.note END""",
+        (current_user["id"], date, duration, note)
+    )
+    conn.commit()
+    conn.close()
+    return {"message": "学习时间已记录"}
+
+@app.get("/api/profile/full")
+async def get_full_profile(current_user: dict = Depends(get_current_user)):
+    """获取完整个人画像数据"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+
+    # 用户基本信息
+    cursor.execute("SELECT username, email, learning_level, total_practice_time, completed_exercises, created_at FROM users WHERE id = ?", (current_user["id"],))
+    user_row = cursor.fetchone()
+
+    # 掌握的知识点数
+    cursor.execute("SELECT COUNT(*) FROM learning_progress WHERE user_id = ? AND status = '已掌握'", (current_user["id"],))
+    mastered_topics = cursor.fetchone()[0]
+
+    # 学习中知识点数
+    cursor.execute("SELECT COUNT(*) FROM learning_progress WHERE user_id = ? AND status = '学习中'", (current_user["id"],))
+    learning_topics = cursor.fetchone()[0]
+
+    # 做题正确率（从wrong_answers推算）
+    cursor.execute("SELECT COUNT(*) FROM wrong_answers WHERE user_id = ?", (current_user["id"],))
+    wrong_count = cursor.fetchone()[0]
+    total_attempted = (user_row[4] or 0) + wrong_count if user_row[4] else wrong_count
+    accuracy = max(0, int((1 - wrong_count / max(1, total_attempted)) * 100)) if total_attempted > 0 else 0
+
+    # 错题数（未复习）
+    cursor.execute("SELECT COUNT(*) FROM wrong_answers WHERE user_id = ? AND is_reviewed = FALSE", (current_user["id"],))
+    unreviewed_wrong = cursor.fetchone()[0]
+
+    # 近7天学习时间
+    start_date = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d")
+    cursor.execute("SELECT COALESCE(SUM(duration_minutes), 0) FROM daily_learning_time WHERE user_id = ? AND date >= ?", (current_user["id"], start_date))
+    weekly_time = cursor.fetchone()[0]
+
+    # 每日学习时间（近7天）
+    cursor.execute("SELECT date, duration_minutes, note FROM daily_learning_time WHERE user_id = ? AND date >= ? ORDER BY date ASC", (current_user["id"], start_date))
+    daily_records = [{"date": r[0], "duration_minutes": r[1], "note": r[2]} for r in cursor.fetchall()]
+
+    # 学习进度列表
+    cursor.execute("SELECT topic, status, progress FROM learning_progress WHERE user_id = ? ORDER BY progress DESC", (current_user["id"],))
+    progress_list = [{"topic": r[0], "status": r[1], "progress": r[2]} for r in cursor.fetchall()]
+
+    # 各分类掌握情况
+    cursor.execute("""
+        SELECT kp.category, COUNT(*) as total,
+               COALESCE(SUM(CASE WHEN lp.status = '已掌握' THEN 1 ELSE 0 END), 0) as mastered
+        FROM knowledge_points kp
+        LEFT JOIN learning_progress lp ON kp.topic = lp.topic AND lp.user_id = ?
+        GROUP BY kp.category
+    """, (current_user["id"],))
+    category_stats = [{"category": r[0], "total": r[1], "mastered": r[2]} for r in cursor.fetchall()]
+
+    conn.close()
+
+    return {
+        "user": {
+            "username": user_row[0] if user_row else "",
+            "email": user_row[1] if user_row else "",
+            "learning_level": user_row[2] if user_row else "初学者",
+            "total_practice_time": user_row[3] if user_row else 0,
+            "completed_exercises": user_row[4] if user_row else 0,
+            "created_at": user_row[5] if user_row else "",
+        },
+        "stats": {
+            "mastered_topics": mastered_topics,
+            "learning_topics": learning_topics,
+            "accuracy": accuracy,
+            "wrong_count": wrong_count,
+            "unreviewed_wrong": unreviewed_wrong,
+            "weekly_time": weekly_time,
+            "total_attempted": total_attempted
+        },
+        "daily_records": daily_records,
+        "progress_list": progress_list,
+        "category_stats": category_stats
+    }
+
+@app.get("/api/learning/suggestions")
+async def get_learning_suggestions(current_user: dict = Depends(get_current_user)):
+    """根据用户数据生成学习建议"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+
+    # 薄弱知识点（错题最多的topic）
+    cursor.execute(
+        "SELECT topic, COUNT(*) as cnt FROM wrong_answers WHERE user_id = ? AND is_reviewed = FALSE GROUP BY topic ORDER BY cnt DESC LIMIT 5",
+        (current_user["id"],)
+    )
+    weak_topics = [{"topic": r[0], "wrong_count": r[1]} for r in cursor.fetchall()]
+
+    # 未开始的知识点
+    cursor.execute("""
+        SELECT kp.topic, kp.category, kp.difficulty, kp.estimated_time
+        FROM knowledge_points kp
+        WHERE kp.topic NOT IN (
+            SELECT topic FROM learning_progress WHERE user_id = ?
+        )
+        ORDER BY kp.difficulty ASC, kp.estimated_time ASC
+        LIMIT 5
+    """, (current_user["id"],))
+    new_topics = [{"topic": r[0], "category": r[1], "difficulty": r[2], "estimated_time": r[3]} for r in cursor.fetchall()]
+
+    # 掌握最好的知识点
+    cursor.execute(
+        "SELECT topic, progress FROM learning_progress WHERE user_id = ? AND status = '已掌握' ORDER BY progress DESC LIMIT 5",
+        (current_user["id"],)
+    )
+    strong_topics = [{"topic": r[0], "progress": r[1]} for r in cursor.fetchall()]
+
+    # 学习进度概览
+    cursor.execute("SELECT COUNT(*) FROM learning_progress WHERE user_id = ? AND status = '已掌握'", (current_user["id"],))
+    mastered_count = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM learning_progress WHERE user_id = ? AND status = '学习中'", (current_user["id"],))
+    learning_count = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM knowledge_points", ())
+    total_kp = cursor.fetchone()[0]
+
+    conn.close()
+
+    # 生成建议
+    suggestions = []
+    if weak_topics:
+        topics_str = "、".join([w["topic"] for w in weak_topics[:3]])
+        suggestions.append({
+            "type": "improve",
+            "title": "重点提升",
+            "content": f"你在{topics_str}方面错误较多，建议每天花30分钟针对性练习。从基础概念重新梳理，结合错题本中的题目反复练习直到完全掌握。",
+            "topics": weak_topics[:3]
+        })
+    if strong_topics:
+        topics_str = "、".join([s["topic"] for s in strong_topics[:3]])
+        suggestions.append({
+            "type": "strength",
+            "title": "学习亮点",
+            "content": f"你在{topics_str}方面掌握得很好，继续深入学习这些领域的进阶内容，挑战更高难度的题目。",
+            "topics": strong_topics[:3]
+        })
+    if new_topics:
+        nt = new_topics[0]
+        suggestions.append({
+            "type": "next",
+            "title": "推荐学习",
+            "content": f"建议开始学习「{nt['topic']}」（{nt['category']}），预计需要{nt['estimated_time']}分钟。这是你知识体系中的缺失环节，掌握后可以解锁更多进阶内容。",
+            "topics": [{"topic": nt["topic"], "category": nt["category"], "estimated_time": nt["estimated_time"]}]
+        })
+    if not suggestions:
+        suggestions.append({
+            "type": "start",
+            "title": "开始学习",
+            "content": "欢迎开始Python学习之旅！建议从「变量与数据类型」开始，这是Python编程的基础。每天坚持学习30分钟，完成3-5道练习题，逐步积累。"
+        })
+
+    return {
+        "suggestions": suggestions,
+        "weak_topics": weak_topics,
+        "strong_topics": strong_topics,
+        "new_topics": new_topics,
+        "progress_summary": {
+            "mastered": mastered_count,
+            "learning": learning_count,
+            "total": total_kp
+        }
+    }
+
 # =============================================================================
 # 页面路由
 # =============================================================================
@@ -2756,6 +3386,14 @@ async def notes_html():
 @app.get("/profile.html")
 async def profile_html():
     return FileResponse(os.path.join(BASE_DIR, "profile.html"))
+
+@app.get("/shared.css")
+async def shared_css():
+    return FileResponse(os.path.join(BASE_DIR, "shared.css"))
+
+@app.get("/shared.js")
+async def shared_js():
+    return FileResponse(os.path.join(BASE_DIR, "shared.js"))
 
 # =============================================================================
 # 启动服务

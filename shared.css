@@ -1,0 +1,490 @@
+/* ============================================
+   Python智能学习助手 - 共享样式表
+   ============================================ */
+
+/* ============ CSS Reset & Base ============ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ============ Theme: 默认深色 ============ */
+:root {
+    --primary-color: #7c8cf8;
+    --primary-dark: #6366f1;
+    --secondary-color: #8b5cf6;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --error-color: #ef4444;
+    --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f472b6 100%);
+    --chat-bg: #0f172a;
+    --card-bg: #1e293b;
+    --input-bg: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --border-color: #334155;
+    --hover-bg: #334155;
+    --sidebar-bg: rgba(30,41,59,0.98);
+    --header-bg: rgba(30,41,59,0.98);
+    --overlay-bg: rgba(0,0,0,0.7);
+    --shadow-color: rgba(0,0,0,0.5);
+    --scrollbar-thumb: linear-gradient(180deg, #475569, #334155);
+    --scrollbar-thumb-hover: linear-gradient(180deg, #64748b, #475569);
+    --code-bg: rgba(0,0,0,0.3);
+    --code-color: #a5b4fc;
+}
+
+/* ============ Theme: 浅色 ============ */
+:root[data-theme="light"] {
+    --primary-color: #6366f1;
+    --primary-dark: #4f46e5;
+    --secondary-color: #8b5cf6;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --error-color: #ef4444;
+    --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f472b6 100%);
+    --chat-bg: #f8fafc;
+    --card-bg: #ffffff;
+    --input-bg: #f1f5f9;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --border-color: #e2e8f0;
+    --hover-bg: #f1f5f9;
+    --sidebar-bg: rgba(255,255,255,0.98);
+    --header-bg: rgba(255,255,255,0.98);
+    --overlay-bg: rgba(0,0,0,0.5);
+    --shadow-color: rgba(0,0,0,0.15);
+    --scrollbar-thumb: linear-gradient(180deg, #cbd5e1, #94a3b8);
+    --scrollbar-thumb-hover: linear-gradient(180deg, #94a3b8, #64748b);
+    --code-bg: #f1f5f9;
+    --code-color: #4f46e5;
+}
+
+/* ============ Theme: 淡蓝色 ============ */
+:root[data-theme="soft-blue"] {
+    --primary-color: #6baed6;
+    --primary-dark: #5699c0;
+    --secondary-color: #7fb8d8;
+    --success-color: #6bc4a0;
+    --warning-color: #e8a850;
+    --error-color: #e07070;
+    --bg-gradient: linear-gradient(135deg, #a8d4f0 0%, #8dc0e4 50%, #c4dff0 100%);
+    --chat-bg: #f0f7fb;
+    --card-bg: #ffffff;
+    --input-bg: #e8f2f8;
+    --text-primary: #1a2a36;
+    --text-secondary: #5a7a8c;
+    --border-color: #c8dae6;
+    --hover-bg: #e0eef6;
+    --sidebar-bg: rgba(255,255,255,0.98);
+    --header-bg: rgba(255,255,255,0.98);
+    --overlay-bg: rgba(0,0,0,0.4);
+    --shadow-color: rgba(0,0,0,0.1);
+    --scrollbar-thumb: linear-gradient(180deg, #c8dae6, #a8c8d8);
+    --scrollbar-thumb-hover: linear-gradient(180deg, #a8c8d8, #8ab8cc);
+    --code-bg: #e8f2f8;
+    --code-color: #2a5a8c;
+}
+
+/* ============ Theme: 淡绿色 ============ */
+:root[data-theme="soft-green"] {
+    --primary-color: #7bc89c;
+    --primary-dark: #5fa87c;
+    --secondary-color: #8fd4a8;
+    --success-color: #6bc48c;
+    --warning-color: #e8b050;
+    --error-color: #e07070;
+    --bg-gradient: linear-gradient(135deg, #b8e0c8 0%, #a0d8b8 50%, #c8e8d4 100%);
+    --chat-bg: #f2f9f4;
+    --card-bg: #ffffff;
+    --input-bg: #e8f4ec;
+    --text-primary: #1a2a1a;
+    --text-secondary: #5a7a5a;
+    --border-color: #c0dcc8;
+    --hover-bg: #dff0e4;
+    --sidebar-bg: rgba(255,255,255,0.98);
+    --header-bg: rgba(255,255,255,0.98);
+    --overlay-bg: rgba(0,0,0,0.4);
+    --shadow-color: rgba(0,0,0,0.1);
+    --scrollbar-thumb: linear-gradient(180deg, #c0dcc8, #a8d0b4);
+    --scrollbar-thumb-hover: linear-gradient(180deg, #a8d0b4, #90c4a0);
+    --code-bg: #e8f4ec;
+    --code-color: #2a5a3a;
+}
+
+/* ============ Theme: 淡粉色 ============ */
+:root[data-theme="soft-pink"] {
+    --primary-color: #e8a0b4;
+    --primary-dark: #d4889c;
+    --secondary-color: #e8b8c8;
+    --success-color: #7bc89c;
+    --warning-color: #e8b850;
+    --error-color: #e07070;
+    --bg-gradient: linear-gradient(135deg, #f8d8e0 0%, #f0c8d4 50%, #f4d8e0 100%);
+    --chat-bg: #fdf6f8;
+    --card-bg: #ffffff;
+    --input-bg: #fce8f0;
+    --text-primary: #2a1a20;
+    --text-secondary: #7a5a6a;
+    --border-color: #e8ccd4;
+    --hover-bg: #fce8f0;
+    --sidebar-bg: rgba(255,255,255,0.98);
+    --header-bg: rgba(255,255,255,0.98);
+    --overlay-bg: rgba(0,0,0,0.4);
+    --shadow-color: rgba(0,0,0,0.1);
+    --scrollbar-thumb: linear-gradient(180deg, #e8ccd4, #d8b8c4);
+    --scrollbar-thumb-hover: linear-gradient(180deg, #d8b8c4, #c8a4b4);
+    --code-bg: #fce8f0;
+    --code-color: #6a3a4a;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--chat-bg);
+    min-height: 100vh;
+    color: var(--text-primary);
+}
+
+/* ============ Animations ============ */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes gradient-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0.4); } 50% { box-shadow: 0 0 20px 5px rgba(99,102,241,0.2); } }
+
+/* ============ Layout ============ */
+.app-container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.main-header {
+    padding: 20px 24px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.main-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.main-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* ============ Sidebar ============ */
+.sidebar {
+    width: 280px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--hover-bg);
+}
+
+.sidebar-title {
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--bg-gradient);
+    background-size: 200% 200%;
+    animation: gradient-shift 4s ease infinite;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.sidebar-title span { font-size: 26px; }
+
+.nav-section {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-links {
+    list-style: none;
+    padding: 0;
+}
+
+.nav-link-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.nav-link-item:hover {
+    background: var(--hover-bg);
+    color: var(--text-primary);
+}
+
+.nav-link-item.active {
+    background: var(--primary-color);
+    color: white;
+}
+
+.sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.username {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn-logout {
+    padding: 6px 12px;
+    background: rgba(239, 68, 68, 0.2);
+    border: none;
+    border-radius: 6px;
+    color: var(--error-color);
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.25s;
+}
+
+.btn-logout:hover {
+    background: rgba(239, 68, 68, 0.3);
+}
+
+/* ============ Buttons ============ */
+.btn-primary {
+    padding: 10px 20px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s;
+    white-space: nowrap;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    padding: 10px 20px;
+    background: rgba(99, 102, 241, 0.15);
+    color: var(--primary-color);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s;
+    white-space: nowrap;
+}
+
+.btn-secondary:hover {
+    background: rgba(99, 102, 241, 0.25);
+}
+
+/* ============ Cards ============ */
+.card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    padding: 24px;
+    animation: fadeIn 0.3s;
+}
+
+/* ============ Form Inputs ============ */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s;
+}
+
+.form-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* ============ Overlay ============ */
+.overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--overlay-bg);
+    z-index: 999;
+}
+
+.overlay.active { display: block; }
+
+/* ============ Mobile Menu Button ============ */
+.mobile-menu-btn {
+    display: none;
+    padding: 8px 12px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.25s;
+    line-height: 1;
+}
+
+.mobile-menu-btn:hover {
+    background: var(--hover-bg);
+}
+
+/* ============ Scrollbar ============ */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(30, 41, 59, 0.4);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+    border: 2px solid rgba(30, 41, 59, 0.4);
+    transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+}
+
+::-webkit-scrollbar-corner {
+    background: rgba(30, 41, 59, 0.4);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #475569 rgba(30, 41, 59, 0.4);
+}
+
+/* ============ Loading ============ */
+.loading-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* ============ Progress Bar ============ */
+.progress-container {
+    width: 100%;
+}
+
+.progress-bar {
+    height: 6px;
+    background: rgba(99, 102, 241, 0.2);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--primary-color);
+    border-radius: 3px;
+    transition: width 0.3s;
+}
+
+/* ============ Responsive ============ */
+@media (max-width: 768px) {
+    .mobile-menu-btn { display: block; }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        z-index: 1000;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 4px 0 20px var(--shadow-color);
+    }
+
+    .main-header {
+        padding: 16px;
+    }
+
+    .main-title { font-size: 16px; }
+}

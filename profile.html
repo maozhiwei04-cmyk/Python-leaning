@@ -4,24 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>个人中心 - Python智能学习助手</title>
+    <link rel="stylesheet" href="shared.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        :root {
-            --primary-color: #6366f1;
-            --primary-dark: #4f46e5;
-            --secondary-color: #8b5cf6;
-            --success-color: #10b981;
-            --warning-color: #f59e0b;
-            --error-color: #ef4444;
-            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f472b6 100%);
-            --chat-bg: #0f172a;
-            --card-bg: #1e293b;
-            --input-bg: #1e293b;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --border-color: #334155;
-            --hover-bg: #334155;
-        }
+        /* profile.html 页面特有样式 */
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: var(--chat-bg);
@@ -41,7 +26,7 @@
 
         .sidebar {
             width: 280px;
-            background: rgba(30,41,59,0.98);
+            background: var(--sidebar-bg);
             border-right: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
@@ -50,7 +35,7 @@
         .sidebar-header {
             padding: 20px;
             border-bottom: 1px solid var(--border-color);
-            background: rgba(0,0,0,0.2);
+            background: var(--hover-bg);
         }
 
         .sidebar-title {
@@ -104,7 +89,7 @@
         .sidebar-footer {
             padding: 12px;
             border-top: 1px solid var(--border-color);
-            background: rgba(0,0,0,0.2);
+            background: var(--hover-bg);
             margin-top: auto;
         }
 
@@ -150,7 +135,7 @@
 
         .main-header {
             padding: 20px 24px;
-            background: rgba(30,41,59,0.98);
+            background: var(--header-bg);
             border-bottom: 1px solid var(--border-color);
         }
 
@@ -304,7 +289,7 @@
 
         .portrait-card {
             padding: 20px;
-            background: rgba(30,41,59,0.6);
+            background: var(--card-bg);
             border-radius: 14px;
             border: 1px solid var(--border-color);
         }
@@ -335,7 +320,7 @@
 
         .portrait-item {
             padding: 12px;
-            background: rgba(0,0,0,0.2);
+            background: var(--hover-bg);
             border-radius: 10px;
             margin-bottom: 10px;
         }
@@ -369,7 +354,7 @@
 
         .progress-bar {
             height: 6px;
-            background: rgba(30,41,59,0.8);
+            background: var(--hover-bg);
             border-radius: 3px;
             overflow: hidden;
         }
@@ -480,7 +465,7 @@
 
         .achievement-item {
             padding: 20px;
-            background: rgba(30,41,59,0.6);
+            background: var(--card-bg);
             border-radius: 14px;
             border: 1px solid var(--border-color);
             text-align: center;
@@ -527,7 +512,7 @@
             align-items: center;
             gap: 16px;
             padding: 16px;
-            background: rgba(30,41,59,0.6);
+            background: var(--card-bg);
             border-radius: 12px;
             border: 1px solid var(--border-color);
             transition: all 0.3s;
@@ -654,7 +639,7 @@
         }
 
         .stat-card {
-            background: rgba(30,41,59,0.6);
+            background: var(--card-bg);
             border-radius: 12px;
             padding: 20px;
             text-align: center;
@@ -688,7 +673,7 @@
             align-items: center;
             justify-content: space-between;
             padding: 16px;
-            background: rgba(30,41,59,0.6);
+            background: var(--card-bg);
             border-radius: 12px;
             border: 1px solid var(--border-color);
             margin-bottom: 12px;
@@ -720,7 +705,7 @@
             color: var(--text-secondary);
             margin-top: 4px;
             padding: 8px;
-            background: rgba(0,0,0,0.3);
+            background: var(--hover-bg);
             border-radius: 6px;
             max-width: 400px;
             white-space: nowrap;
@@ -818,7 +803,7 @@
             align-items: center;
             gap: 8px;
             padding: 16px;
-            background: rgba(30,41,59,0.6);
+            background: var(--card-bg);
             border: 2px solid transparent;
             border-radius: 12px;
             cursor: pointer;
@@ -849,7 +834,7 @@
 
         .light-preview {
             background: linear-gradient(135deg, #ffffff, #f1f5f9);
-            border-color: rgba(0,0,0,0.1);
+            border-color: var(--border-color);
         }
 
         .blue-preview {
@@ -927,7 +912,7 @@
 <body>
     <div class="app-container">
         <!-- 左侧边栏 -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-title">
                     <span>🐍</span>
@@ -1028,7 +1013,7 @@
                                         <div class="progress-fill" style="width: 25%"></div>
                                     </div>
                                 </div>
-                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">距离下一级还需 750 经验</div>
+                                <div id="xpInfo" style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">距离下一级还需 750 经验</div>
                             </div>
                             <div class="portrait-item">
                                 <div class="portrait-item-header">
@@ -1451,13 +1436,17 @@
                                     <div class="theme-preview light-preview"></div>
                                     <span>浅色主题</span>
                                 </button>
-                                <button class="theme-option" data-theme="blue" onclick="changeTheme('blue')">
+                                <button class="theme-option" data-theme="soft-blue" onclick="changeTheme('soft-blue')">
                                     <div class="theme-preview blue-preview"></div>
-                                    <span>蓝色主题</span>
+                                    <span>淡蓝主题</span>
                                 </button>
-                                <button class="theme-option" data-theme="green" onclick="changeTheme('green')">
+                                <button class="theme-option" data-theme="soft-green" onclick="changeTheme('soft-green')">
                                     <div class="theme-preview green-preview"></div>
-                                    <span>绿色主题</span>
+                                    <span>淡绿主题</span>
+                                </button>
+                                <button class="theme-option" data-theme="soft-pink" onclick="changeTheme('soft-pink')">
+                                    <div class="theme-preview pink-preview"></div>
+                                    <span>淡粉主题</span>
                                 </button>
                             </div>
                         </div>
@@ -1467,8 +1456,9 @@
         </main>
     </div>
 
+    <script src="shared.js"></script>
     <script>
-        const token = localStorage.getItem('token');
+        const token = localStorage.getItem('token') || localStorage.getItem('token_clone');
 
         if (!token) {
             window.location.href = '/login';
@@ -1501,12 +1491,23 @@
 
         async function loadProfileStatistics() {
             try {
-                const response = await fetch('/api/statistics', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (response.ok) {
-                    const stats = await response.json();
+                const [statsRes, fullRes, suggestionsRes] = await Promise.all([
+                    fetch('/api/statistics', { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch('/api/profile/full', { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch('/api/learning/suggestions', { headers: { 'Authorization': `Bearer ${token}` } })
+                ]);
+
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
                     updateProfileWithStats(stats);
+                }
+                if (fullRes.ok) {
+                    const full = await fullRes.json();
+                    updateFullProfile(full);
+                }
+                if (suggestionsRes.ok) {
+                    const sug = await suggestionsRes.json();
+                    updateSuggestions(sug);
                 }
             } catch (error) {
                 console.error('获取统计数据失败:', error);
@@ -1515,15 +1516,130 @@
 
         async function loadLearningProgress() {
             try {
-                const response = await fetch('/api/progress', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (response.ok) {
-                    const data = await response.json();
+                const [progressRes, fullRes] = await Promise.all([
+                    fetch('/api/progress', { headers: { 'Authorization': `Bearer ${token}` } }),
+                    fetch('/api/profile/full', { headers: { 'Authorization': `Bearer ${token}` } })
+                ]);
+                if (progressRes.ok) {
+                    const data = await progressRes.json();
                     updateSkillsDisplay(data.progress);
+                }
+                if (fullRes.ok) {
+                    const full = await fullRes.json();
+                    updateLearningTrend(full.daily_records);
                 }
             } catch (error) {
                 console.error('获取学习进度失败:', error);
+            }
+        }
+
+        function updateFullProfile(full) {
+            // 更新准确率
+            const accuracyEl = document.querySelector('.portrait-item-value');
+            const allItems = document.querySelectorAll('.portrait-item-value');
+            if (allItems.length >= 2) allItems[1].textContent = full.stats.accuracy + '%';
+            if (allItems.length >= 3) allItems[2].textContent = calculateStudyDays(full.user.created_at);
+
+            // 更新每周学习时间
+            document.getElementById('totalStudyHours').textContent = (full.stats.weekly_time / 60).toFixed(1) || '0';
+
+            // 更新经验值进度
+            updateXPDisplay(full.user.learning_level, full.user.completed_exercises, full.stats.mastered_topics, full.user.total_practice_time);
+
+            // 更新学习趋势
+            updateLearningTrend(full.daily_records);
+
+            // 更新学习建议
+            if (full.progress_list) {
+                updateSkillsBasedOnStats({ progress_list: full.progress_list, category_stats: full.category_stats });
+            }
+        }
+
+        function updateXPDisplay(level, exercises, topics, practiceTime) {
+            const levelConfig = {
+                '初学者': { next: '入门', ex: 5, tp: 2, tm: 30 },
+                '入门': { next: '初级', ex: 15, tp: 5, tm: 120 },
+                '初级': { next: '中级', ex: 30, tp: 10, tm: 300 },
+                '中级': { next: '高级', ex: 60, tp: 15, tm: 600 },
+                '高级': { next: '专家', ex: 100, tp: 25, tm: 1200 },
+                '专家': { next: '大师', ex: 200, tp: 40, tm: 3000 },
+                '大师': { next: '-', ex: 999, tp: 999, tm: 99999 }
+            };
+            const cfg = levelConfig[level] || levelConfig['初学者'];
+            const exPct = Math.min(100, Math.round((exercises / cfg.ex) * 100));
+            const tpPct = Math.min(100, Math.round((topics / cfg.tp) * 100));
+            const tmPct = Math.min(100, Math.round((practiceTime / cfg.tm) * 100));
+            const overallPct = Math.round((exPct + tpPct + tmPct) / 3);
+
+            document.getElementById('levelText').textContent = level + (cfg.next !== '-' ? ` → ${cfg.next}` : '');
+            const progressFill = document.querySelector('.progress-fill');
+            if (progressFill) progressFill.style.width = overallPct + '%';
+
+            // 更新距离下一级说明
+            const xpInfoEl = document.getElementById('xpInfo');
+            if (xpInfoEl) {
+                xpInfoEl.innerHTML = cfg.next !== '-' ?
+                    `<small style="color:var(--text-secondary);">距${cfg.next}: 需${cfg.ex}题/${cfg.tp}知识点/${cfg.tm}分钟 | 当前: ${exercises}题/${topics}知识点/${practiceTime}分钟</small>` :
+                    '<small style="color:var(--success-color);">已达成最高等级！</small>';
+            }
+        }
+
+        function updateLearningTrend(dailyRecords) {
+            const bars = document.querySelectorAll('.chart-bar .bar-fill');
+            const dayMap = { 0: '周日', 1: '周一', 2: '周二', 3: '周三', 4: '周四', 5: '周五', 6: '周六' };
+
+            if (!dailyRecords || dailyRecords.length === 0) {
+                bars.forEach(b => { b.style.height = '10%'; b.setAttribute('data-duration', '无数据'); });
+                return;
+            }
+
+            const dataByDay = {};
+            dailyRecords.forEach(r => {
+                const d = new Date(r.date);
+                const day = dayMap[d.getDay()];
+                if (!dataByDay[day]) dataByDay[day] = 0;
+                dataByDay[day] += r.duration_minutes;
+            });
+
+            const maxMin = Math.max(...Object.values(dataByDay), 1);
+
+            bars.forEach(bar => {
+                const label = bar.nextElementSibling;
+                const dayName = label ? label.textContent : '';
+                const mins = dataByDay[dayName] || 0;
+                const pct = Math.max(5, Math.round((mins / maxMin) * 100));
+                bar.style.height = pct + '%';
+                bar.setAttribute('data-duration', mins > 0 ? formatDuration(mins) : '无记录');
+                bar.setAttribute('title', `${dayName}: ${mins > 0 ? formatDuration(mins) : '无记录'}`);
+                bar.style.cursor = 'pointer';
+            });
+
+            // 更新图例
+            const legend = document.querySelector('.chart-legend span');
+            if (legend) {
+                const totalMin = Object.values(dataByDay).reduce((s, m) => s + m, 0);
+                legend.textContent = `本周学习时长: ${formatDuration(totalMin)}`;
+            }
+        }
+
+        function updateSuggestions(sug) {
+            const container = document.querySelector('#learningTab .portrait-card:last-child');
+            if (!container || !sug.suggestions) return;
+
+            let html = '<div class="portrait-card-header"><div class="portrait-card-icon">💡</div><span class="portrait-card-title">学习建议</span></div>';
+            sug.suggestions.forEach(s => {
+                const colors = { improve: 'var(--error-color)', strength: 'var(--success-color)', next: 'var(--primary-color)', start: 'var(--warning-color)' };
+                html += `<div class="portrait-item" style="margin-top:8px;">
+                    <div style="font-weight:600;color:${colors[s.type] || 'var(--primary-color)'};margin-bottom:4px;">${s.title}</div>
+                    <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">${s.content}</div>
+                </div>`;
+            });
+
+            // 找到学习建议卡片并更新
+            const cards = document.querySelectorAll('#learningTab .portrait-card');
+            const lastCard = cards[cards.length - 1];
+            if (lastCard) {
+                lastCard.innerHTML = html;
             }
         }
 
@@ -1683,28 +1799,6 @@
             alert('设置已保存！');
         }
 
-        function changeTheme(theme) {
-            // 更新主题选择器状态
-            document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
-            document.querySelector(`.theme-option[data-theme="${theme}"]`).classList.add('active');
-            
-            // 设置主题
-            const root = document.documentElement;
-            if (theme === 'dark') {
-                root.removeAttribute('data-theme');
-            } else {
-                root.setAttribute('data-theme', theme);
-            }
-            
-            // 保存主题到本地存储
-            localStorage.setItem('theme', theme);
-        }
-
-        function initTheme() {
-            const savedTheme = localStorage.getItem('theme') || 'dark';
-            changeTheme(savedTheme);
-        }
-
         loadUserInfo();
         loadProfileStatistics();
         loadLearningProgress();
@@ -1721,13 +1815,39 @@
         document.getElementById('studyDate').value = today;
     }
 
-    function loadStudyTimeRecords() {
+    async function loadStudyTimeRecords() {
+        try {
+            const resp = await fetch('/api/learning-time?days=30', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                const backendRecords = (data.records || []).map(r => ({
+                    id: Date.now() + Math.random(),
+                    date: r.date,
+                    startTime: '',
+                    endTime: '',
+                    duration: r.duration_minutes,
+                    note: r.note || '',
+                    createdAt: r.date
+                }));
+                if (backendRecords.length > 0) {
+                    renderStudyTimeList(backendRecords);
+                    const totalMin = backendRecords.reduce((s, r) => s + r.duration, 0);
+                    const uniqueDays = new Set(backendRecords.map(r => r.date)).size;
+                    document.getElementById('totalStudyHours').textContent = (totalMin / 60).toFixed(1);
+                    document.getElementById('recordDays').textContent = uniqueDays;
+                    document.getElementById('avgDailyHours').textContent = uniqueDays > 0 ? (totalMin / 60 / uniqueDays).toFixed(1) : '0';
+                    return;
+                }
+            }
+        } catch (e) {}
         const records = JSON.parse(localStorage.getItem('studyTimeRecords') || '[]');
         renderStudyTimeList(records);
         calculateStats(records);
     }
 
-    function addStudyTime() {
+    async function addStudyTime() {
         const date = document.getElementById('studyDate').value;
         const startTime = document.getElementById('startTime').value;
         const endTime = document.getElementById('endTime').value;
@@ -1774,6 +1894,18 @@
         const records = JSON.parse(localStorage.getItem('studyTimeRecords') || '[]');
         records.unshift(record);
         localStorage.setItem('studyTimeRecords', JSON.stringify(records));
+
+        // 同步到后端
+        try {
+            await fetch('/api/learning-time', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ date, duration_minutes: duration, note })
+            });
+        } catch (e) {}
 
         document.getElementById('studyNote').value = '';
 

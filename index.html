@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Python智能编程学习系统 - Multi-Agent</title>
+    <link rel="stylesheet" href="shared.css">
     <style>
         * {
             margin: 0;
@@ -42,16 +43,16 @@
         }
 
         .main-card {
-            background: white;
+            background: var(--card-bg);
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 20px 60px var(--shadow-color);
             overflow: hidden;
         }
 
         .input-section {
             padding: 20px;
-            background: #f8f9fa;
-            border-bottom: 1px solid #e0e0e0;
+            background: var(--chat-bg);
+            border-bottom: 1px solid var(--border-color);
         }
 
         .mode-switch {
@@ -254,8 +255,8 @@
             font-family: "Consolas", monospace;
             font-size: 13px;
             resize: vertical;
-            background: #2d2d2d;
-            color: #f8f8f2;
+            background: var(--code-bg);
+            color: var(--text-primary);
         }
 
         .practice-area textarea:focus {
@@ -389,7 +390,7 @@
         }
 
         .error-item .error-code {
-            background: #f8f8f8;
+            background: var(--input-bg);
             padding: 6px;
             border-radius: 4px;
             font-family: monospace;
@@ -397,7 +398,7 @@
         }
 
         .suggestion-item {
-            background: white;
+            background: var(--card-bg);
             border-radius: 6px;
             padding: 10px;
             margin-bottom: 6px;
@@ -506,7 +507,9 @@
         </div>
     </div>
 
+    <script src="shared.js"></script>
     <script>
+        initTheme();
         let currentMode = 'learn';
         let currentTopic = '';
 
