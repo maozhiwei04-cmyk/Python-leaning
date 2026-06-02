@@ -614,16 +614,23 @@
             font-family: 'JetBrains Mono', 'Consolas', monospace;
             font-size: 12px;
             line-height: 1.6;
-            color: #e2e8f0;
-        }
-
-        .success-message {
+            color: var(--text-primary);
             padding: 16px;
             background: rgba(16,185,129,0.1);
             border-radius: 10px;
             display: flex;
             align-items: center;
             gap: 12px;
+        }
+
+        .success-message {
+            padding: 16px;
+            background: rgba(16,185,129,0.1);
+            border: 1px solid rgba(16,185,129,0.3);
+            border-radius: 12px;
+            color: var(--success-color);
+            font-size: 14px;
+            font-weight: 500;
         }
 
         .success-icon {
@@ -706,7 +713,7 @@
             font-family: 'JetBrains Mono', 'Consolas', monospace;
             font-size: 13px;
             line-height: 1.6;
-            color: #e2e8f0;
+            color: var(--text-primary);
         }
 
         .loading-indicator {
@@ -733,38 +740,6 @@
             color: var(--text-secondary);
         }
 
-        /* 美化滚动条 */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: rgba(30, 41, 59, 0.4);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #475569, #334155);
-            border-radius: 4px;
-            border: 2px solid rgba(30, 41, 59, 0.4);
-            transition: all 0.3s ease;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #64748b, #475569);
-            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
-        }
-
-        ::-webkit-scrollbar-corner {
-            background: rgba(30, 41, 59, 0.4);
-        }
-
-        /* Firefox 滚动条样式 */
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #475569 rgba(30, 41, 59, 0.4);
-        }
     </style>
 </head>
 <body>

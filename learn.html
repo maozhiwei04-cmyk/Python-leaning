@@ -332,7 +332,7 @@
             font-family: 'JetBrains Mono', 'Consolas', monospace;
             font-size: 13px;
             line-height: 1.6;
-            color: #e2e8f0;
+            color: var(--text-primary);
         }
 
         .copy-code-btn {
@@ -455,38 +455,6 @@
         .btn-send:hover {
             background: var(--primary-dark);
             transform: scale(1.05);
-        }
-
-        /* 美化滚动条 */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: rgba(30, 41, 59, 0.4);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #475569, #334155);
-            border-radius: 4px;
-            border: 2px solid rgba(30, 41, 59, 0.4);
-            transition: all 0.3s ease;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #64748b, #475569);
-            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
-        }
-
-        ::-webkit-scrollbar-corner {
-            background: rgba(30, 41, 59, 0.4);
-        }
-
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #475569 rgba(30, 41, 59, 0.4);
         }
 
         @media (max-width: 768px) {

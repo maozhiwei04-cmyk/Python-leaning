@@ -343,7 +343,7 @@
         }
 
         .note-card {
-            background: rgba(30, 41, 59, 0.6);
+            background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 14px;
             padding: 20px;
@@ -352,7 +352,6 @@
         }
 
         .note-card:hover {
-            background: var(--hover-bg);
             border-color: var(--primary-color);
             transform: translateY(-4px);
             box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15);
@@ -409,7 +408,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0, 0, 0, 0.85);
+            background: var(--overlay-bg);
             z-index: 1000;
             align-items: center;
             justify-content: center;
@@ -418,14 +417,14 @@
         }
 
         .modal-content {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid rgba(99, 102, 241, 0.2);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
             border-radius: 20px;
             width: 100%;
             max-width: 700px;
             max-height: 90vh;
             overflow: hidden;
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 25px 80px var(--shadow-color);
         }
 
         .modal-content.view-modal {
@@ -529,11 +528,12 @@
         .note-view-content p { margin: 10px 0; }
 
         .note-view-content pre {
-            background: rgba(0, 0, 0, 0.3);
+            background: var(--code-bg);
             padding: 16px;
             border-radius: 10px;
             overflow-x: auto;
             margin: 12px 0;
+            color: var(--text-primary);
         }
 
         .note-view-content code {
@@ -754,7 +754,7 @@
             font-family: 'JetBrains Mono', 'Consolas', monospace;
             font-size: 13px;
             line-height: 1.6;
-            color: #e2e8f0;
+            color: var(--text-primary);
         }
 
         .note-view-content {
@@ -771,36 +771,6 @@
         .note-view-content strong { font-weight: 600; }
 
         /* 美化滚动条 */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: rgba(30, 41, 59, 0.4);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #475569, #334155);
-            border-radius: 4px;
-            border: 2px solid rgba(30, 41, 59, 0.4);
-            transition: all 0.3s ease;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #64748b, #475569);
-            box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
-        }
-
-        ::-webkit-scrollbar-corner {
-            background: rgba(30, 41, 59, 0.4);
-        }
-
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #475569 rgba(30, 41, 59, 0.4);
-        }
 
         @media (max-width: 768px) {
             .sidebar {
@@ -928,7 +898,7 @@
                         <div class="form-group">
                             <label class="form-label">标签</label>
                             <div class="tags-input" id="noteTagsInput">
-                                <input type="text" class="tag-input-field" id="newTagInput" placeholder="输入标签后按回车" onkeydown="addTag(event)">
+                                <input type="text" class="tag-input-field" id="newTagInput" placeholder="输入标签后按回车" onkeydown="addModalTag(event)">
                             </div>
                         </div>
                         <div class="form-group">
@@ -1299,7 +1269,7 @@ even_numbers = [x for x in range(10) if x % 2 == 0]
             document.getElementById('noteTitleInput').value = '';
             document.getElementById('noteContentInput').value = '# 新建笔记\n\n在这里记录你的学习内容...';
             document.getElementById('noteTagsInput').innerHTML = `
-                <input type="text" class="tag-input-field" id="newTagInput" placeholder="输入标签后按回车" onkeydown="addTag(event)">
+                <input type="text" class="tag-input-field" id="newTagInput" placeholder="输入标签后按回车" onkeydown="addModalTag(event)">
             `;
             document.getElementById('noteEditorModal').style.display = 'flex';
         }
@@ -1332,6 +1302,18 @@ even_numbers = [x for x in range(10) if x % 2 == 0]
             document.getElementById('noteViewModal').style.display = 'none';
         }
 
+        function confirmDeleteNote() {
+            if (!currentNoteId) return;
+            if (!confirm('确定要删除这篇笔记吗？')) return;
+            notes = notes.filter(n => n.id !== currentNoteId);
+            saveNotes();
+            document.getElementById('noteViewModal').style.display = 'none';
+            currentNoteId = null;
+            renderNotesList();
+            renderNotesGrid();
+            renderTags();
+        }
+
         function closeNoteEditor() {
             document.getElementById('noteEditorModal').style.display = 'none';
         }
@@ -1345,28 +1327,29 @@ even_numbers = [x for x in range(10) if x % 2 == 0]
             document.getElementById('noteTitleInput').value = note.title;
             document.getElementById('noteContentInput').value = note.content;
             document.getElementById('noteTagsInput').innerHTML = `
-                ${note.tags.map(t => `<span class="tag-pill">${t}<span class="remove-tag" onclick="removeTag(this)">×</span></span>`).join('')}
-                <input type="text" class="tag-input-field" id="newTagInput" placeholder="输入标签后按回车" onkeydown="addTag(event)">
+                ${note.tags.map(t => `<span class="tag-pill">${t}<span class="remove-tag" onclick="removeModalTag(this)">×</span></span>`).join('')}
+                <input type="text" class="tag-input-field" id="newTagInput" placeholder="输入标签后按回车" onkeydown="addModalTag(event)">
             `;
             document.getElementById('noteEditorModal').style.display = 'flex';
         }
 
-        function addTag(event) {
+        function addModalTag(event) {
             if (event.key === 'Enter') {
                 event.preventDefault();
                 const input = document.getElementById('newTagInput');
                 const tag = input.value.trim();
                 if (tag) {
                     const tagsInput = document.getElementById('noteTagsInput');
-                    tagsInput.insertAdjacentHTML('beforeend', `
-                        <span class="tag-pill">${tag}<span class="remove-tag" onclick="removeTag(this)">×</span></span>
-                    `);
+                    const pill = document.createElement('span');
+                    pill.className = 'tag-pill';
+                    pill.innerHTML = `${tag}<span class="remove-tag" onclick="removeModalTag(this)">×</span>`;
+                    tagsInput.insertBefore(pill, input);
                     input.value = '';
                 }
             }
         }
 
-        function removeTag(element) {
+        function removeModalTag(element) {
             element.parentElement.remove();
         }
 

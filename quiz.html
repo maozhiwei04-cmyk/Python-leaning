@@ -423,39 +423,6 @@
             overflow: hidden;
         }
 
-        .generator-tabs {
-            display: flex;
-            background: var(--hover-bg);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .generator-tab {
-            flex: 1;
-            padding: 14px 20px;
-            background: transparent;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.25s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .generator-tab:hover {
-            color: var(--text-primary);
-            background: rgba(99,102,241,0.1);
-        }
-
-        .generator-tab.active {
-            color: var(--primary-color);
-            background: rgba(99,102,241,0.15);
-            border-bottom: 2px solid var(--primary-color);
-        }
-
         .generator-panel {
             display: none;
             padding: 20px;
@@ -469,6 +436,31 @@
             display: flex;
             gap: 12px;
             align-items: center;
+        }
+
+        .generator-form-row + .generator-form-row {
+            margin-top: 14px;
+        }
+
+        .question-type-checkboxes {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .question-type-checkboxes label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .question-type-checkboxes input[type="checkbox"] {
+            accent-color: var(--primary-color);
+            cursor: pointer;
         }
 
         .generator-input {
@@ -533,52 +525,6 @@
             border-top: 1px solid var(--border-color);
         }
 
-        .exam-result {
-            margin: 0 24px 20px 24px;
-            padding: 16px;
-            background: var(--card-bg);
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-        }
-
-        .exam-result-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .exam-result-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--primary-color);
-        }
-
-        .exam-timer {
-            font-size: 14px;
-            color: var(--warning-color);
-            font-weight: 600;
-        }
-
-        .exam-submit-btn {
-            width: 100%;
-            padding: 14px;
-            background: var(--success-color);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            margin-top: 16px;
-            transition: all 0.25s;
-        }
-
-        .exam-submit-btn:hover {
-            background: #059669;
-            transform: translateY(-1px);
-        }
-
         .stats-info {
             display: flex;
             justify-content: center;
@@ -627,7 +573,19 @@
             z-index: 1000;
             text-align: center;
             min-width: 400px;
+            max-width: 560px;
+            max-height: 80vh;
+            overflow-y: auto;
             box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+        }
+
+        .suggestions-area {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--hover-bg);
+            border-radius: 12px;
+            text-align: left;
             border: 1px solid var(--border-color);
         }
 
@@ -774,7 +732,7 @@
                     <div class="main-title">Python基础 - 练习题</div>
                     <div class="main-subtitle">共 15 道题目，请完成以下练习</div>
                 </div>
-                <div class="quiz-controls">
+                <div class="quiz-controls" id="quizControls">
                     <button class="btn-secondary" onclick="showAnswers()">
                         <span>📋</span> 查看答案
                     </button>
@@ -785,18 +743,18 @@
             </div>
 
             <div class="quiz-generator-panel">
-                <div class="generator-tabs">
-                    <button class="generator-tab active" onclick="switchGeneratorTab('ai')">
-                        <span>✨</span> AI生成题目
-                    </button>
-                    <button class="generator-tab" onclick="switchGeneratorTab('exam')">
-                        <span>📄</span> 生成试卷
-                    </button>
-                </div>
-                
                 <div id="aiGeneratorPanel" class="generator-panel active">
                     <div class="generator-form-row">
-                        <input type="text" id="customTopicInput" placeholder="输入知识点（如：Python基础、循环结构、函数等）..." class="generator-input">
+                        <div class="question-type-checkboxes">
+                            <label><input type="checkbox" value="single_choice" checked> 单选题</label>
+                            <label><input type="checkbox" value="multiple_choice" checked> 多选题</label>
+                            <label><input type="checkbox" value="fill_blank" checked> 填空题</label>
+                            <label><input type="checkbox" value="true_false" checked> 判断题</label>
+                            <label><input type="checkbox" value="coding" checked> 编程题</label>
+                        </div>
+                    </div>
+                    <div class="generator-form-row">
+                        <input type="text" id="customTopicInput" placeholder="输入知识点（如：Python基础、循环、函数等）..." class="generator-input">
                         <select id="difficultySelect" class="generator-select">
                             <option value="all">全部难度</option>
                             <option value="easy">简单</option>
@@ -810,51 +768,11 @@
                             <option value="20">20题</option>
                         </select>
                         <button class="btn-primary" onclick="generateCustomQuestions()">
-                            <span>✨</span> 开始生成
+                            <span>✨</span> 生成
                         </button>
-                    </div>
-                    <div class="question-type-checkboxes">
-                        <label><input type="checkbox" value="single_choice" checked> 单选题</label>
-                        <label><input type="checkbox" value="multiple_choice" checked> 多选题</label>
-                        <label><input type="checkbox" value="fill_blank" checked> 填空题</label>
-                        <label><input type="checkbox" value="true_false" checked> 判断题</label>
-                        <label><input type="checkbox" value="coding" checked> 编程题</label>
                     </div>
                     <div class="generator-result" id="generatorResult"></div>
                 </div>
-
-                <div id="examGeneratorPanel" class="generator-panel">
-                    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 12px;">📋 从题库中自动生成包含全部题型（单选题、多选题、填空题、判断题、编程题）的完整试卷</p>
-                    <div class="generator-form-row">
-                        <input type="text" id="examTopicInput" placeholder="知识点（可选，留空则包含全部）" class="generator-input">
-                        <select id="examQuestionCount" class="generator-select">
-                            <option value="5">5题</option>
-                            <option value="10" selected>10题</option>
-                            <option value="15">15题</option>
-                            <option value="20">20题</option>
-                        </select>
-                        <select id="examDifficultySelect" class="generator-select">
-                            <option value="">全部难度</option>
-                            <option value="简单">简单</option>
-                            <option value="中等">中等</option>
-                            <option value="困难">困难</option>
-                        </select>
-                        <button class="btn-primary" onclick="generateExam()">
-                            <span>📄</span> 生成试卷
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="exam-result" id="examResult" style="display: none;">
-                <div class="exam-result-header">
-                    <span class="exam-result-title" id="examResultTitle">试卷已生成</span>
-                    <span class="exam-timer" id="examTimer"></span>
-                </div>
-                <div id="examQuestionsList"></div>
-                <button class="exam-submit-btn" onclick="submitExam()">
-                    <span>✅</span> 提交试卷
-                </button>
             </div>
 
             <div class="quiz-container" id="quizContainer">
@@ -889,6 +807,9 @@
         <div class="result-title" id="resultTitle">练习完成！</div>
         <div class="result-score" id="resultScore">8/10</div>
         <div class="result-desc" id="resultDesc">正确率 80%，继续保持！</div>
+        <div class="suggestions-area" id="suggestionsArea" style="display:none;">
+            <div class="suggestions-content" id="suggestionsContent"></div>
+        </div>
         <div class="result-actions">
             <button class="btn-secondary" onclick="closeResultModal()">查看答案</button>
             <button class="btn-primary" onclick="retryQuiz()">再练一次</button>
@@ -1346,16 +1267,21 @@
 
         function loadTopicQuestions(topic, element) {
             currentTopic = topic;
-            
+
             document.querySelectorAll('.topic-item').forEach(item => item.classList.remove('active'));
-            
+
             if (element) {
                 element.classList.add('active');
             } else {
                 document.querySelector(`.topic-item:nth-child(1)`).classList.add('active');
             }
-            
+
             document.querySelector('.main-title').textContent = `${topic} - 练习题`;
+            document.getElementById('quizControls').style.display = '';
+            document.getElementById('quizContainer').style.display = '';
+            document.getElementById('errorNotebookContainer').style.display = 'none';
+            document.querySelector('.quiz-stats').style.display = '';
+            document.querySelector('.quiz-generator-panel').style.display = '';
             
             const topicQuestions = getMockQuestions(topic);
             questions = topicQuestions || [];
@@ -1383,263 +1309,6 @@
             console.log('Loaded questions for:', topic, 'Count:', questions.length);
         }
 
-        let currentExam = null;
-        let examAnswers = {};
-        let examStartTime = null;
-        let examTimerInterval = null;
-
-        function switchGeneratorTab(tab) {
-            document.querySelectorAll('.generator-tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.generator-panel').forEach(p => p.classList.remove('active'));
-            
-            if (tab === 'ai') {
-                document.querySelector('.generator-tab:nth-child(1)').classList.add('active');
-                document.getElementById('aiGeneratorPanel').classList.add('active');
-            } else {
-                document.querySelector('.generator-tab:nth-child(2)').classList.add('active');
-                document.getElementById('examGeneratorPanel').classList.add('active');
-            }
-        }
-
-        async function generateExam() {
-            const numQuestions = parseInt(document.getElementById('examQuestionCount').value);
-            const difficulty = document.getElementById('examDifficultySelect').value;
-            const topic = document.getElementById('examTopicInput').value.trim();
-
-            const resultDiv = document.getElementById('examResult');
-            resultDiv.style.display = 'block';
-            document.getElementById('examResultTitle').textContent = '正在生成试卷...';
-            document.getElementById('examQuestionsList').innerHTML = '<div style="color: var(--text-secondary);">请稍候...</div>';
-
-            try {
-                const params = new URLSearchParams({ num_questions: numQuestions });
-                if (difficulty) params.append('difficulty', difficulty);
-                if (topic) params.append('topic', topic);
-
-                const response = await fetch(`/api/exam/generate?${params}`, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-
-                const result = await response.json();
-
-                if (result.questions && result.questions.length > 0) {
-                    currentExam = result;
-                    examAnswers = {};
-                    examStartTime = new Date();
-
-                    startExamTimer();
-
-                    document.getElementById('examResultTitle').textContent = `试卷已生成 (${result.questions.length}题)`;
-
-                    renderExamQuestions(result.questions);
-                    
-                    // 滚动到试卷区域
-                    resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                } else {
-                    document.getElementById('examResultTitle').textContent = '生成失败';
-                    document.getElementById('examQuestionsList').innerHTML = '<div style="color: var(--error-color);">无法生成试卷，请稍后重试</div>';
-                }
-            } catch (error) {
-                document.getElementById('examResultTitle').textContent = '生成失败';
-                document.getElementById('examQuestionsList').innerHTML = `<div style="color: var(--error-color);">生成失败：${error.message}</div>`;
-            }
-        }
-
-        function startExamTimer() {
-            if (examTimerInterval) clearInterval(examTimerInterval);
-
-            examTimerInterval = setInterval(() => {
-                const elapsed = Math.floor((new Date() - examStartTime) / 1000);
-                const minutes = Math.floor(elapsed / 60);
-                const seconds = elapsed % 60;
-                document.getElementById('examTimer').textContent = `已用时: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-            }, 1000);
-        }
-
-        function renderExamQuestions(questions) {
-            const container = document.getElementById('examQuestionsList');
-            let html = '';
-
-            questions.forEach((q, index) => {
-                const qId = q.question_id || (index + 1);
-
-                html += `<div class="quiz-card" style="margin-bottom: 16px;">
-                    <div class="quiz-card-header">
-                        <span class="question-type">${getQuestionTypeName(q.type)}</span>
-                        <span class="question-difficulty difficulty-${q.difficulty === '简单' ? 'easy' : q.difficulty === '中等' ? 'medium' : 'hard'}">${q.difficulty}</span>
-                    </div>
-                    <div class="question-text">${qId}. ${q.question}</div>`;
-
-                if (q.type === 'single_choice') {
-                    html += `<div class="options-list">`;
-                    const letters = ['A', 'B', 'C', 'D'];
-                    q.options.forEach((opt, i) => {
-                        html += `<div class="option-item" onclick="selectExamOption(${qId}, '${letters[i]}', this)">
-                            <span class="option-letter">${letters[i]}</span>
-                            <span class="option-text">${opt}</span>
-                        </div>`;
-                    });
-                    html += `</div>`;
-                } else if (q.type === 'fill_blank') {
-                    html += `<input type="text" class="fill-blank-input" id="exam-answer-${qId}" placeholder="请输入答案..." onchange="saveExamAnswer(${qId}, this.value)">`;
-                } else if (q.type === 'coding') {
-                    html += `<div class="code-input-area">
-                        <div class="code-input-label">请编写代码：</div>
-                        <textarea class="code-input" id="exam-answer-${qId}" placeholder="在这里编写代码..." onchange="saveExamAnswer(${qId}, this.value)"></textarea>
-                    </div>`;
-                } else if (q.type === 'true_false') {
-                    html += `<div class="options-list">
-                        <div class="option-item" onclick="selectExamOption(${qId}, 'true', this)">
-                            <span class="option-letter">T</span>
-                            <span class="option-text">正确</span>
-                        </div>
-                        <div class="option-item" onclick="selectExamOption(${qId}, 'false', this)">
-                            <span class="option-letter">F</span>
-                            <span class="option-text">错误</span>
-                        </div>
-                    </div>`;
-                } else if (q.type === 'multiple_choice') {
-                    html += `<div class="options-list">`;
-                    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-                    q.options.forEach((opt, i) => {
-                        html += `<div class="option-item" onclick="toggleExamMultiOption(${qId}, '${letters[i]}', this)">
-                            <span class="option-letter">${letters[i]}</span>
-                            <span class="option-text">${opt}</span>
-                        </div>`;
-                    });
-                    html += `</div>
-                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">提示：多选题请选择所有正确答案</div>`;
-                }
-
-                html += `</div>`;
-            });
-
-            container.innerHTML = html;
-        }
-
-        function getQuestionTypeName(type) {
-            const typeMap = {
-                'single_choice': '单选题',
-                'multiple_choice': '多选题',
-                'fill_blank': '填空题',
-                'true_false': '判断题',
-                'coding': '编程题'
-            };
-            return typeMap[type] || type;
-        }
-
-        function selectExamOption(qId, value, element) {
-            document.querySelectorAll(`#examQuestionsList .quiz-card:nth-child(${currentExam.questions.findIndex(q => (q.question_id || currentExam.questions.indexOf(q) + 1) === qId) + 1}) .option-item`).forEach(opt => opt.classList.remove('selected'));
-            element.classList.add('selected');
-            examAnswers[qId] = value;
-        }
-
-        function toggleExamMultiOption(qId, value, element) {
-            element.classList.toggle('selected');
-            if (!examAnswers[qId]) examAnswers[qId] = [];
-            if (Array.isArray(examAnswers[qId])) {
-                const idx = examAnswers[qId].indexOf(value);
-                if (idx > -1) {
-                    examAnswers[qId].splice(idx, 1);
-                } else {
-                    examAnswers[qId].push(value);
-                }
-            }
-        }
-
-        function saveExamAnswer(qId, value) {
-            examAnswers[qId] = value;
-        }
-
-        async function submitExam() {
-            if (!currentExam) {
-                alert('请先生成试卷！');
-                return;
-            }
-
-            if (examTimerInterval) {
-                clearInterval(examTimerInterval);
-                examTimerInterval = null;
-            }
-
-            try {
-                const response = await fetch('/api/exam/submit', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        exam_id: currentExam.exam_id,
-                        answers: examAnswers
-                    })
-                });
-
-                const result = await response.json();
-
-                if (result.score !== undefined) {
-                    showExamResult(result);
-                } else {
-                    alert('提交失败，请重试！');
-                }
-            } catch (error) {
-                alert(`提交失败：${error.message}`);
-            }
-        }
-
-        function showExamResult(result) {
-            const container = document.getElementById('examQuestionsList');
-
-            let html = `<div style="text-align: center; padding: 20px; background: var(--card-bg); border-radius: 16px; margin-bottom: 20px;">
-                <div style="font-size: 48px; margin-bottom: 10px;">${result.score >= 60 ? '🎉' : '😢'}</div>
-                <div style="font-size: 32px; font-weight: 700; color: var(--primary-color);">${result.score}分</div>
-                <div style="font-size: 14px; color: var(--text-secondary); margin-top: 8px;">正确 ${result.correct_count}/${result.total_count} 题</div>
-            </div>`;
-
-            html += '<div style="margin-top: 20px;">';
-
-            if (result.results) {
-                result.results.forEach((r, index) => {
-                    const isCorrect = r.is_correct;
-                    html += `<div class="quiz-card" style="border-left: 4px solid ${isCorrect ? 'var(--success-color)' : 'var(--error-color)'};">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                            <span style="font-weight: 600;">第${index + 1}题</span>
-                            <span style="color: ${isCorrect ? 'var(--success-color)' : 'var(--error-color)'}; font-weight: 600;">
-                                ${isCorrect ? '✓ 正确' : '✗ 错误'}
-                            </span>
-                        </div>
-                        <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">${r.question}</div>
-                        <div style="font-size: 13px; margin-bottom: 8px;">
-                            <span style="color: var(--text-secondary);">你的答案：</span>
-                            <span style="color: ${isCorrect ? 'var(--success-color)' : 'var(--error-color)'};">${formatAnswer(r.your_answer)}</span>
-                        </div>
-                        ${!isCorrect ? `<div style="font-size: 13px; margin-bottom: 8px;">
-                            <span style="color: var(--text-secondary);">正确答案：</span>
-                            <span style="color: var(--success-color);">${formatAnswer(r.correct_answer)}</span>
-                        </div>` : ''}
-                        <div style="font-size: 13px; padding: 10px; background: var(--hover-bg); border-radius: 8px; color: var(--text-secondary);">
-                            <strong>解析：</strong>${r.analysis || '无解析'}
-                        </div>
-                    </div>`;
-                });
-            }
-
-            html += '</div>';
-
-            container.innerHTML = html;
-            document.getElementById('examResultTitle').textContent = '试卷已完成';
-            document.getElementById('examTimer').textContent = '';
-        }
-
-        function formatAnswer(answer) {
-            if (Array.isArray(answer)) return answer.join(', ');
-            if (answer === null || answer === undefined) return '未作答';
-            return String(answer);
-        }
-
         async function generateCustomQuestions() {
             const topic = document.getElementById('customTopicInput').value.trim();
             const difficulty = document.getElementById('difficultySelect').value;
@@ -1651,7 +1320,7 @@
             }
 
             // 收集选中的题型
-            const typeCheckboxes = document.querySelectorAll('#aiGeneratorPanel .question-type-checkboxes input[type="checkbox"]:checked');
+            const typeCheckboxes = document.querySelectorAll('.question-type-checkboxes input[type="checkbox"]:checked');
             const questionTypes = Array.from(typeCheckboxes).map(cb => cb.value);
             if (questionTypes.length === 0) {
                 alert('请至少选择一种题型！');
@@ -1680,6 +1349,9 @@
                     userAnswers = {};
                     showAnswerMode = false;
                     questionAnswers = {};
+                    document.getElementById('quizControls').style.display = '';
+                    document.getElementById('quizContainer').style.display = '';
+                    document.querySelector('.quiz-stats').style.display = '';
 
                     document.querySelector('.main-title').textContent = `${topic} - 练习题`;
                     document.querySelector('.main-subtitle').textContent = `共 ${questions.length} 道题目，请完成以下练习`;
@@ -1747,16 +1419,19 @@
                     </div>`;
                 } else if (q.type === 'fill_blank') {
                     const value = userAnswers[index] || '';
-                    const isCorrect = (showAnswerMode || showSingleAnswer) && value.toLowerCase().trim() === q.answer.toLowerCase().trim();
-                    const isIncorrect = (showAnswerMode || showSingleAnswer) && value && value.toLowerCase().trim() !== q.answer.toLowerCase().trim();
-                    
+                    const correctAns = q.answer || (Array.isArray(q.answers) ? q.answers[0] : '');
+                    const userVal = value.toLowerCase().trim();
+                    const correctVal = String(correctAns).toLowerCase().trim();
+                    const isCorrect = (showAnswerMode || showSingleAnswer) && userVal === correctVal;
+                    const isIncorrect = (showAnswerMode || showSingleAnswer) && value && userVal !== correctVal;
+
                     let className = 'fill-blank-input';
                     if (isCorrect) className += ' correct';
                     if (isIncorrect) className += ' incorrect';
-                    
-                    optionsHtml = `<input type="text" class="${className}" 
-                        placeholder="请输入答案..." 
-                        value="${value}"
+
+                    optionsHtml = `<input type="text" class="${className}"
+                        placeholder="请输入答案..."
+                        value="${value.replace(/"/g, '&quot;')}"
                         oninput="updateFillBlank(${index}, this.value)"
                         ${showAnswerMode ? 'disabled' : ''}>`;
                 } else if (q.type === 'multiple_choice') {
@@ -1813,7 +1488,9 @@
 
                 let analysisHtml = '';
                 if (showAnswerMode || showSingleAnswer) {
-                    const correctAns = q.answer || (q.answers ? q.answers.join(', ') : '');
+                    let correctAns = q.answer;
+                    if (!correctAns && Array.isArray(q.answers)) correctAns = q.answers.join(', ');
+                    if (q.type === 'true_false') correctAns = q.answer === true || q.answer === 'true' ? '正确' : '错误';
                     analysisHtml = `<div class="analysis-section show">
                         <div class="analysis-title">答案解析</div>
                         <div class="analysis-text"><strong>正确答案：</strong>${correctAns}<br><br><strong>解析：</strong>${q.analysis || '暂无解析'}</div>
@@ -1946,10 +1623,13 @@
                 
                 if (q.type === 'single_choice' && userAnswer === q.answer) {
                     correct++;
-                } else if (q.type === 'fill_blank' && userAnswer.toLowerCase().trim() === q.answer.toLowerCase().trim()) {
-                    correct++;
-                } else if (q.type === 'coding' && userAnswer.trim() === q.answer.trim()) {
-                    correct++;
+                } else if (q.type === 'fill_blank') {
+                    const correctAns = q.answer || (Array.isArray(q.answers) ? q.answers[0] : '');
+                    if (String(userAnswer).toLowerCase().trim() === String(correctAns).toLowerCase().trim()) correct++;
+                } else if (q.type === 'true_false') {
+                    const ua = String(userAnswer).toLowerCase();
+                    const ca = String(q.answer).toLowerCase();
+                    if (ua === ca || (ua === 'true' && q.answer === true) || (ua === 'false' && q.answer === false)) correct++;
                 }
             });
             document.getElementById('correctCount').textContent = correct;
@@ -2038,6 +1718,50 @@
             document.getElementById('resultModal').classList.add('show');
 
             saveQuizHistory(currentTopic, correct, total);
+
+            // 如果有错题，获取学习建议
+            if (wrongList.length > 0) {
+                fetchLearningSuggestions(wrongList);
+            } else {
+                document.getElementById('suggestionsArea').style.display = 'none';
+            }
+        }
+
+        async function fetchLearningSuggestions(wrongList) {
+            const suggestionsArea = document.getElementById('suggestionsArea');
+            const suggestionsContent = document.getElementById('suggestionsContent');
+            suggestionsArea.style.display = 'block';
+            suggestionsContent.innerHTML = '<div class="loading-indicator">正在生成学习建议...</div>';
+
+            try {
+                const resp = await fetch('/api/learning/suggestions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        topic: currentTopic,
+                        wrong_answers: wrongList
+                    })
+                });
+                const data = await resp.json();
+                suggestionsContent.innerHTML = `
+                    <div style="font-size:14px;color:var(--text-primary);line-height:1.8;margin-bottom:16px;">
+                        <strong>学习建议：</strong>${data.suggestions || '请继续努力！'}
+                    </div>
+                    ${data.plan && data.plan.length > 0 ? `
+                        <div style="font-size:13px;color:var(--text-secondary);">
+                            <strong style="color:var(--primary-color);">改进计划：</strong>
+                            <ol style="margin:8px 0 0 16px;line-height:2;">
+                                ${data.plan.map(p => `<li>${p}</li>`).join('')}
+                            </ol>
+                        </div>
+                    ` : ''}
+                `;
+            } catch (e) {
+                suggestionsContent.innerHTML = '<div style="color:var(--text-secondary);">无法获取学习建议，请查看每道题的解析来学习。</div>';
+            }
         }
 
         function showAnswers() {
@@ -2047,6 +1771,8 @@
         function closeResultModal() {
             document.getElementById('overlay').classList.remove('active');
             document.getElementById('resultModal').classList.remove('show');
+            document.getElementById('suggestionsContent').innerHTML = '';
+            document.getElementById('suggestionsArea').style.display = 'none';
         }
 
         function retryQuiz() {
@@ -2179,9 +1905,9 @@
             if (errNavItem) errNavItem.classList.add('active');
 
             document.getElementById('quizContainer').style.display = 'none';
-            document.getElementById('examResult').style.display = 'none';
             document.querySelector('.quiz-stats').style.display = 'none';
             document.querySelector('.quiz-generator-panel').style.display = 'none';
+            document.getElementById('quizControls').style.display = 'none';
 
             const container = document.getElementById('errorNotebookContainer');
             container.style.display = 'block';
@@ -2227,7 +1953,10 @@
                                 <div style="color:var(--success-color);">正确答案: ${w.correct_answer}</div>
                                 ${w.analysis ? `<div style="color:var(--text-secondary);margin-top:8px;padding:8px;background:rgba(99,102,241,0.1);border-radius:8px;">📖 ${w.analysis}</div>` : ''}
                             </div>
-                            ${!w.is_reviewed ? `<button class="btn-secondary" style="margin-top:10px;font-size:11px;" onclick="markWrongReviewed(${w.id})">标记已复习</button>` : ''}
+                            <div style="display:flex;gap:8px;margin-top:10px;">
+                                ${!w.is_reviewed ? `<button class="btn-secondary" style="font-size:11px;" onclick="markWrongReviewed(${w.id})">标记已复习</button>` : ''}
+                                <button class="history-item-delete" style="font-size:11px;" onclick="deleteWrongAnswer(${w.id})">删除</button>
+                            </div>
                         </div>`;
                     });
                     html += '</div>';
@@ -2247,6 +1976,21 @@
                 });
                 showErrorNotebook();
             } catch (e) {}
+        }
+
+        async function deleteWrongAnswer(wrongId) {
+            if (!confirm('确定删除这条错题记录吗？')) return;
+            try {
+                const resp = await fetch(`/api/wrong-answers/${wrongId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (resp.ok) {
+                    showErrorNotebook();
+                }
+            } catch (e) {
+                alert('删除失败，请重试');
+            }
         }
 
         // ============ Question History ============
@@ -2297,6 +2041,11 @@
                     userAnswers = {};
                     showAnswerMode = false;
                     questionAnswers = {};
+                    document.getElementById('quizControls').style.display = '';
+                    document.getElementById('quizContainer').style.display = '';
+                    document.getElementById('errorNotebookContainer').style.display = 'none';
+                    document.querySelector('.quiz-stats').style.display = '';
+                    document.querySelector('.quiz-generator-panel').style.display = '';
                     document.querySelector('.main-title').textContent = `${data.topic} - 历史题目`;
                     document.querySelector('.main-subtitle').textContent = `共 ${questions.length} 题 (${data.created_at ? data.created_at.slice(0,10) : ''})`;
                     document.getElementById('totalQuestions').textContent = questions.length;

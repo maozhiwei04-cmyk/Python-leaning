@@ -51,12 +51,10 @@ SECRET_KEY = "your-secret-key-here-change-in-production"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-# 讯飞星火API配置
-SPARK_API_APPID = "7f196546"
-SPARK_API_SECRET = "Zjk0ZWFlZjBjOWU1MTIxNDFjNDdlMjYy"
-SPARK_API_KEY = "1e4b7e084cb50ed253527468c4b2bd60"
-SPARK_API_PASSWORD = "cQIQURqMlhXCLlJdwTOp:QOnpjWHvqAulaNYwQyIs"
-SPARK_API_URL = "https://spark-api-open.xf-yun.com/v1/chat/completions"
+# DeepSeek API配置
+DEEPSEEK_API_KEY = "sk-3045acb9b09749b48cef5e1fb8915c68"
+DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions"
+DEEPSEEK_MODEL = "deepseek-chat"
 
 # 密码加密（使用sha256避免bcrypt兼容性问题）
 pwd_context = CryptContext(schemes=["sha256_crypt"], deprecated="auto")
@@ -589,44 +587,43 @@ import base64
 import time
 from email.utils import formatdate
 
-async def call_spark_api(prompt: str, system_prompt: str = "", temperature: float = 0.7) -> str:
-    """调用讯飞星火API - Bearer Token认证"""
+async def call_deepseek_api(prompt: str, system_prompt: str = "", temperature: float = 0.7) -> str:
+    """调用DeepSeek API - OpenAI兼容接口"""
     headers = {
         "Content-Type": "application/json",
-        "Authorization": f"Bearer {SPARK_API_PASSWORD}"
+        "Authorization": f"Bearer {DEEPSEEK_API_KEY}"
     }
-    
+
     messages = []
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})
     messages.append({"role": "user", "content": prompt})
-    
+
     data = {
-        "model": "lite",
+        "model": DEEPSEEK_MODEL,
         "messages": messages,
         "temperature": temperature,
-        "max_tokens": 2048
+        "max_tokens": 4096
     }
-    
+
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            print(f"正在调用讯飞星火API...")
-            print(f"URL: {SPARK_API_URL}")
-            print(f"Authorization: Bearer {SPARK_API_PASSWORD[:10]}...")
-            response = await client.post(SPARK_API_URL, headers=headers, json=data)
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            print(f"正在调用DeepSeek API...")
+            response = await client.post(DEEPSEEK_API_URL, headers=headers, json=data)
             print(f"HTTP状态码: {response.status_code}")
-            print(f"响应内容: {response.text}")
+            if response.status_code != 200:
+                print(f"响应内容: {response.text[:300]}")
             response.raise_for_status()
             result = response.json()
-            print(f"API响应成功!")
+            print(f"DeepSeek API响应成功!")
             if "choices" in result and len(result["choices"]) > 0:
                 content = result["choices"][0]["message"]["content"]
-                print(f"提取到内容: {content[:50]}...")
+                print(f"提取到内容: {content[:80]}...")
                 return content
             print(f"未找到choices字段或为空，结果: {result}")
             return ""
     except Exception as e:
-        print(f"讯飞星火API调用失败: {e}")
+        print(f"DeepSeek API调用失败: {e}")
         return ""
 
 # =============================================================================
@@ -684,7 +681,7 @@ class ProfileAgent(BaseAgent):
     "分析理由": "简要说明分析依据"
 }"""
         
-        ai_response = await call_spark_api(text, system_prompt)
+        ai_response = await call_deepseek_api(text, system_prompt)
         
         try:
             # 尝试解析JSON
@@ -749,7 +746,7 @@ class TeachingAgent(BaseAgent):
         prompt = f"用户问题：{user_input}\n用户想学习：{topic}\n用户水平：{level}\n请提供完整的知识讲解。"
         
         print(f"TeachingAgent: 开始调用AI，prompt={prompt[:50]}...")
-        content = await call_spark_api(prompt, system_prompt)
+        content = await call_deepseek_api(prompt, system_prompt)
         print(f"TeachingAgent: AI返回内容长度={len(content) if content else 0}")
         print(f"TeachingAgent: AI返回内容预览='{content[:100]}...'")
         
@@ -820,7 +817,7 @@ class CodeAnalysisAgent(BaseAgent):
     "优化后代码": "完整的优化代码"
 }"""
         
-        ai_response = await call_spark_api(f"请分析这段Python代码：\n\n```python\n{code}\n```", system_prompt)
+        ai_response = await call_deepseek_api(f"请分析这段Python代码：\n\n```python\n{code}\n```", system_prompt)
         
         try:
             json_match = re.search(r'\{.*\}', ai_response, re.DOTALL)
@@ -1169,7 +1166,7 @@ class PathPlanningAgent(BaseAgent):
         
         prompt = f"用户当前水平：{level}，正在学习：{topic}。请生成个性化学习路径。"
         
-        ai_response = await call_spark_api(prompt, system_prompt)
+        ai_response = await call_deepseek_api(prompt, system_prompt)
         
         try:
             json_match = re.search(r'\{.*\}', ai_response, re.DOTALL)
@@ -1255,7 +1252,7 @@ class ReviewAgent(BaseAgent):
 
 请生成个性化学习建议。"""
         
-        ai_response = await call_spark_api(prompt, system_prompt)
+        ai_response = await call_deepseek_api(prompt, system_prompt)
         
         if not ai_response:
             ai_response = self._get_fallback_review(level, topic, status)
@@ -1558,7 +1555,7 @@ async def explain_code(
     prompt = f"请解释这段Python代码：\n\n```python\n{code}\n```"
     
     print(f"正在解释代码，长度={len(code)}")
-    explanation = await call_spark_api(prompt, system_prompt)
+    explanation = await call_deepseek_api(prompt, system_prompt)
     print(f"代码解释完成，长度={len(explanation)}")
     
     return {"explanation": explanation}
@@ -2276,108 +2273,140 @@ async def generate_quiz_questions(
     }
     types_desc = "、".join([type_names.get(t, t) for t in question_types])
 
-    system_prompt = f"""你是一个专业的Python题目生成器。请针对"{topic}"这个知识点，生成{count}道练习题。
+    system_prompt = f"""你是专业的Python题目生成器。核心要求：在JSON数组"questions"中放入严格恰好{count}个题目对象，不多不少。
 
 要求：
-1. 题目要有实用性，与实际编程相关
-2. 难度适中，适合学习者巩固知识
-3. 只生成以下题型：{types_desc}
-4. 每道题要有正确答案和详细解析
-5. 答案要明确，不能有歧义
-6. 必须生成恰好{count}道题目，不要多也不要少
-7. 编程题必须包含完整的问题描述，说明需要编写什么功能的代码
-8. 编程题的code_template字段提供代码框架和注释引导，answer字段提供完整可运行的标准答案
-9. 编程题的analysis字段详细解释解题思路和关键代码
-10. 多选题的options为选项数组，answers为正确答案数组（可能多个）
-11. 判断题的answer为true或false
-12. 填空题的blanks为空白占位符数组，answers为对应答案数组
+1. 严格恰好{count}道题，一个不能多一个不能少
+2. 题型只能包含：{types_desc}
+3. 题目实用、与Python编程相关、难度适中
+4. 每道题必须有question、正确答案和analysis解析
+5. 所有选项(option)必须是实质性的文字内容，绝对不能是空字符串或仅有字母
 
-请以JSON格式返回题目，格式如下：
-{{
-    "questions": [
-        {{
-            "type": "single_choice",
-            "question": "题目内容",
-            "options": ["选项A", "选项B", "选项C", "选项D"],
-            "answer": "正确答案（选项字母如A/B/C/D）",
-            "difficulty": "easy/medium/hard",
-            "analysis": "详细答案解析"
-        }},
-        {{
-            "type": "multiple_choice",
-            "question": "题目内容",
-            "options": ["选项A", "选项B", "选项C", "选项D"],
-            "answers": ["A", "C"],
-            "difficulty": "medium",
-            "analysis": "详细答案解析"
-        }},
-        {{
-            "type": "fill_blank",
-            "question": "包含____的填空题",
-            "blanks": ["第一个空", "第二个空"],
-            "answers": ["答案1", "答案2"],
-            "difficulty": "easy",
-            "analysis": "详细答案解析"
-        }},
-        {{
-            "type": "true_false",
-            "question": "判断对错的题目",
-            "answer": true,
-            "difficulty": "easy",
-            "analysis": "详细答案解析"
-        }},
-        {{
-            "type": "coding",
-            "question": "完整的问题描述，说明需要实现什么功能、输入输出要求",
-            "code_template": "def solve():\\\\n    # 在这里编写你的代码\\\\n    pass",
-            "answer": "def solve():\\\\n    # 完整可运行的正确代码\\\\n    return result",
-            "difficulty": "medium",
-            "analysis": "解题思路：首先...然后...关键点在于..."
-        }}
-    ]
-}}
+JSON格式示例（注意这是示例，实际题目数量必须是{count}道）：
+{{{{
+  "questions": [
+    {{{{
+      "type": "single_choice",
+      "question": "题目内容",
+      "options": ["选项A内容", "选项B内容", "选项C内容", "选项D内容"],
+      "answer": "B",
+      "difficulty": "medium",
+      "analysis": "解析"
+    }}}},
+    {{{{
+      "type": "fill_blank",
+      "question": "Python中用于输出到控制台的函数是____",
+      "answer": "print",
+      "difficulty": "easy",
+      "analysis": "print()是Python内置的输出函数"
+    }}}},
+    {{{{
+      "type": "true_false",
+      "question": "Python中列表是可变的，元组是不可变的。",
+      "answer": true,
+      "difficulty": "easy",
+      "analysis": "列表支持增删改，元组创建后不能修改"
+    }}}},
+    {{{{
+      "type": "coding",
+      "question": "编写一个函数，接收一个列表并返回其中的最大值。",
+      "code_template": "def find_max(lst):\\n    # 在这里编写代码\\n    pass",
+      "answer": "def find_max(lst):\\n    return max(lst)",
+      "difficulty": "medium",
+      "analysis": "使用内置max()函数即可"
+    }}}}
+  ]
+}}}}
 
-只返回JSON，不要有其他文字。确保返回恰好{count}道题目。"""
-    
-    prompt = f"请为'{topic}'这个Python知识点生成恰好{count}道练习题。"
+注意：fill_blank用answer字段（字符串），true_false用answer字段（true/false布尔值），单选用answer字段（字母），编程题用answer字段（完整代码）和多选用answers字段（数组）。
+只返回JSON，不要其他文字。questions数组长度必须严格等于{count}。"""
+
+    prompt = f"为'{topic}'生成{count}道Python练习题。questions数组长度严格等于{count}。每个选项必须是有实质内容的完整描述，不能是空字符串。"
     
     try:
-        result = await call_spark_api(prompt, system_prompt)
+        result = await call_deepseek_api(prompt, system_prompt)
         print(f"AI返回结果：{result[:200]}...")
-        
+
         import json
         import re
-        
+
         json_match = re.search(r'\{[\s\S]*"questions"[\s\S]*\}', result)
         if json_match:
             json_str = json_match.group()
             data = json.loads(json_str)
             questions = data.get("questions", [])
-            
+
             print(f"AI返回的题目数量: {len(questions)}")
-            
+
             if questions:
                 filtered_questions = []
                 for i, q in enumerate(questions, 1):
                     q["id"] = i
                     if difficulty != "all" and q.get("difficulty") != difficulty:
                         continue
-                    # 确保options是数组格式
+                    # 确保options是有效的数组格式，且每个选项都有实际内容
                     q_type = q.get("type", "")
                     if q_type in ("single_choice", "multiple_choice"):
                         opts = q.get("options", [])
                         if isinstance(opts, str):
                             # AI可能返回了字符串格式的选项，尝试拆分
-                            opts = [o.strip() for o in opts.replace("A.", "\nA.").replace("B.", "\nB.").replace("C.", "\nC.").replace("D.", "\nD.").split("\n") if o.strip() and len(o.strip()) > 2]
+                            parts = re.split(r'[A-D][.．、)\s]+', opts)
+                            opts = [p.strip() for p in parts if p.strip() and len(p.strip()) >= 1]
                             if len(opts) < 2:
-                                opts = ["选项A", "选项B", "选项C", "选项D"]
-                        elif not isinstance(opts, list) or len(opts) < 2:
+                                opts = []
+                        if isinstance(opts, list):
+                            # 过滤掉空字符串和仅有字母的选项
+                            opts = [o for o in opts if o and isinstance(o, str) and o.strip() and len(o.strip()) >= 1 and not re.match(r'^[A-D][.．、)]?\s*$', o.strip())]
+                        if not isinstance(opts, list) or len(opts) < 2:
                             opts = ["选项A", "选项B", "选项C", "选项D"]
                         q["options"] = opts
+
+                        # 验证答案字段存在且非空
+                        if q_type == "single_choice":
+                            ans = q.get("answer", "")
+                            if not ans or not isinstance(ans, str) or not ans.strip():
+                                q["answer"] = "A"  # 默认答案
+                        elif q_type == "multiple_choice":
+                            ans = q.get("answers", [])
+                            if not ans or not isinstance(ans, list) or len(ans) == 0:
+                                q["answers"] = ["A"]  # 默认答案
+
+                    # 验证所有题型都有question字段
+                    if not q.get("question") or not q["question"].strip():
+                        continue  # 跳过没有问题的题目
                     filtered_questions.append(q)
-                
+
                 final_questions = filtered_questions[:count]
                 print(f"筛选后的题目数量: {len(final_questions)}")
+
+                # 如果题目数量严重不足，重试一次
+                if len(final_questions) < count and len(final_questions) < 3:
+                    print(f"题目数量不足({len(final_questions)}/{count})，重试...")
+                    retry_prompt = f"再试一次：为'{topic}'生成{count}道Python练习题。这次请确保questions数组严格包含{count}个题目对象，一个不能少！"
+                    retry_result = await call_deepseek_api(retry_prompt, system_prompt)
+                    retry_match = re.search(r'\{[\s\S]*"questions"[\s\S]*\}', retry_result)
+                    if retry_match:
+                        retry_data = json.loads(retry_match.group())
+                        retry_questions = retry_data.get("questions", [])
+                        retry_filtered = []
+                        for i, q in enumerate(retry_questions, 1):
+                            q["id"] = i
+                            if difficulty != "all" and q.get("difficulty") != difficulty:
+                                continue
+                            if not q.get("question") or not q["question"].strip():
+                                continue
+                            q_type = q.get("type", "")
+                            if q_type in ("single_choice", "multiple_choice"):
+                                opts = q.get("options", [])
+                                if isinstance(opts, list):
+                                    opts = [o for o in opts if o and isinstance(o, str) and o.strip() and len(o.strip()) >= 1 and not re.match(r'^[A-D][.．、)]?\s*$', o.strip())]
+                                if not isinstance(opts, list) or len(opts) < 2:
+                                    opts = ["选项A", "选项B", "选项C", "选项D"]
+                                q["options"] = opts
+                            retry_filtered.append(q)
+                        if len(retry_filtered) > len(final_questions):
+                            final_questions = retry_filtered[:count]
+                        print(f"重试后的题目数量: {len(final_questions)}")
 
                 # 自动保存到历史记录
                 try:
@@ -2398,187 +2427,6 @@ async def generate_quiz_questions(
     except Exception as e:
         print(f"生成题目出错：{str(e)}")
         return {"error": f"生成失败：{str(e)}", "questions": []}
-
-@app.post("/api/exam/generate")
-async def generate_exam(
-    num_questions: int = Query(10, description="题目数量"),
-    question_type: str = Query(None, description="题型筛选"),
-    topic: str = Query(None, description="知识点筛选"),
-    difficulty: str = Query(None, description="难度筛选"),
-    current_user: dict = Depends(get_current_user)
-):
-    """生成测试卷"""
-    import random
-    
-    # 筛选题目
-    questions = QUESTION_BANK
-    
-    if topic:
-        questions = [q for q in questions if q["topic"] == topic]
-    
-    if question_type:
-        questions = [q for q in questions if q["type"] == question_type]
-    
-    if difficulty:
-        questions = [q for q in questions if q["difficulty"] == difficulty]
-    
-    # 随机选择题目
-    if len(questions) < num_questions:
-        num_questions = len(questions)
-    
-    selected = random.sample(questions, num_questions)
-    
-    # 为每个题目添加唯一ID
-    exam = []
-    for i, q in enumerate(selected, 1):
-        question_data = q.copy()
-        question_data["question_id"] = i
-        # 移除答案（考试时不显示）
-        if "answer" in question_data:
-            question_data.pop("answer")
-        if "answers" in question_data:
-            question_data.pop("answers")
-        if "analysis" in question_data:
-            question_data.pop("analysis")
-        exam.append(question_data)
-    
-    # 保存考试记录
-    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
-    cursor = conn.cursor()
-    exam_data = json.dumps({"questions": selected, "generated_at": str(datetime.now())})
-    cursor.execute(
-        "INSERT INTO code_submissions (user_id, code, result) VALUES (?, ?, ?)",
-        (current_user["id"], "EXAM_GENERATION", exam_data)
-    )
-    conn.commit()
-    conn.close()
-    
-    return {
-        "exam_id": cursor.lastrowid,
-        "questions": exam,
-        "total_questions": len(exam),
-        "generated_at": str(datetime.now())
-    }
-
-@app.post("/api/exam/submit")
-async def submit_exam(
-    exam_id: int,
-    answers: dict,
-    current_user: dict = Depends(get_current_user)
-):
-    """提交考试答案并评分"""
-    # 获取考试原始数据
-    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
-    cursor = conn.cursor()
-    cursor.execute(
-        "SELECT result FROM code_submissions WHERE id = ? AND user_id = ?",
-        (exam_id, current_user["id"])
-    )
-    result = cursor.fetchone()
-    conn.close()
-    
-    if not result:
-        raise HTTPException(status_code=404, detail="考试不存在")
-    
-    exam_data = json.loads(result[0])
-    questions = exam_data["questions"]
-    
-    # 评分
-    score = 0
-    total = len(questions)
-    results = []
-    
-    for q in questions:
-        q_id = q.get("question_id") or questions.index(q) + 1
-        user_answer = answers.get(str(q_id))
-        
-        is_correct = False
-        explanation = ""
-        
-        if q["type"] == "single_choice":
-            is_correct = user_answer == q["answer"]
-            explanation = q["analysis"]
-        elif q["type"] == "multiple_choice":
-            # 多选题需要全部选对
-            if isinstance(user_answer, list):
-                user_answer_sorted = sorted(user_answer)
-                correct_sorted = sorted(q["answers"])
-                is_correct = user_answer_sorted == correct_sorted
-            explanation = q["analysis"]
-        elif q["type"] == "true_false":
-            # 转换为布尔值比较
-            user_bool = str(user_answer).lower() == "true" or user_answer == True or user_answer == "1"
-            is_correct = user_bool == q["answer"]
-            explanation = q["analysis"]
-        elif q["type"] == "fill_blank":
-            # 填空题答案匹配
-            if isinstance(user_answer, list):
-                is_correct = all(ua.strip().lower() in [ans.lower() for ans in q["answers"]] for ua in user_answer)
-            else:
-                is_correct = str(user_answer).strip().lower() in [ans.lower() for ans in q["answers"]]
-            explanation = q["analysis"]
-        elif q["type"] == "coding":
-            # 编程题简单检查（检查关键字）
-            if user_answer:
-                # 检查是否包含关键代码元素
-                keywords = ["for", "while", "if", "def", "return"]
-                has_keywords = any(k in user_answer for k in keywords)
-                is_correct = has_keywords
-            else:
-                is_correct = False
-            explanation = q["analysis"]
-        
-        if is_correct:
-            score += 1
-        
-        results.append({
-            "question_id": q_id,
-            "type": q["type"],
-            "question": q["question"],
-            "topic": q.get("topic", ""),
-            "your_answer": user_answer,
-            "correct_answer": q.get("answer") or q.get("answers"),
-            "is_correct": is_correct,
-            "analysis": explanation
-        })
-    
-    # 计算百分制分数
-    percentage_score = int((score / total) * 100)
-
-    # 更新用户统计
-    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
-    cursor = conn.cursor()
-    cursor.execute(
-        "UPDATE users SET completed_exercises = completed_exercises + 1, total_practice_time = total_practice_time + 10 WHERE id = ?",
-        (current_user["id"],)
-    )
-
-    # 保存错题到错题本
-    for r in results:
-        if not r["is_correct"]:
-            cursor.execute(
-                "INSERT INTO wrong_answers (user_id, topic, question, correct_answer, user_answer, analysis, question_type) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    current_user["id"],
-                    r.get("topic", ""),
-                    r["question"],
-                    str(r.get("correct_answer", "")),
-                    str(r.get("your_answer", "")),
-                    r.get("analysis", ""),
-                    r.get("type", "single_choice")
-                )
-            )
-
-    conn.commit()
-    conn.close()
-    
-    return {
-        "score": percentage_score,
-        "correct_count": score,
-        "total_count": total,
-        "results": results,
-        "submitted_at": str(datetime.now())
-    }
 
 @app.get("/api/knowledge/detail/{topic}")
 async def get_knowledge_detail(
@@ -3042,6 +2890,79 @@ async def mark_wrong_reviewed(
     conn.commit()
     conn.close()
     return {"message": "已标记为已复习"}
+
+@app.delete("/api/wrong-answers/{wrong_id}")
+async def delete_wrong_answer(
+    wrong_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    """删除错题本中的单条记录"""
+    conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
+    cursor = conn.cursor()
+    cursor.execute(
+        "DELETE FROM wrong_answers WHERE id = ? AND user_id = ?",
+        (wrong_id, current_user["id"])
+    )
+    deleted = cursor.rowcount
+    conn.commit()
+    conn.close()
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="错题记录不存在")
+    return {"message": "已删除"}
+
+@app.post("/api/learning/suggestions")
+async def get_learning_suggestions(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """基于错题生成个性化学习建议"""
+    wrong_answers_data = request.get("wrong_answers", [])
+    topic = request.get("topic", "")
+
+    if not wrong_answers_data:
+        return {"suggestions": "没有错题，太棒了！继续保持！", "plan": []}
+
+    # 构建错误摘要
+    wrong_summary = []
+    for wa in wrong_answers_data:
+        wrong_summary.append({
+            "question": wa.get("question", ""),
+            "user_answer": str(wa.get("user_answer", "")),
+            "correct_answer": str(wa.get("correct_answer", "")),
+            "type": wa.get("question_type", ""),
+            "analysis": wa.get("analysis", "")
+        })
+
+    system_prompt = """你是一个专业的Python学习辅导老师。用户刚做完练习题，有一些题目做错了。请分析这些错题，给出：
+1. 一个简短的学习建议总结（100字以内，指出主要薄弱点和改进方向）
+2. 一个学习计划（3-5条具体的行动建议，每条30字以内）
+
+返回严格JSON格式：
+{
+  "summary": "学习建议总结",
+  "plan": ["具体建议1", "具体建议2", "具体建议3"]
+}
+只返回JSON。"""
+
+    prompt = f"""用户在练习"{topic}"时做错了{len(wrong_summary)}道题，以下是错题详情：
+
+{json.dumps(wrong_summary, ensure_ascii=False, indent=2)}
+
+请分析这些错题，给出针对性的学习建议和改进计划。"""
+
+    try:
+        result = await call_deepseek_api(prompt, system_prompt, temperature=0.5)
+        json_match = re.search(r'\{[\s\S]*\}', result)
+        if json_match:
+            data = json.loads(json_match.group())
+            return {
+                "suggestions": data.get("summary", "请继续努力练习！"),
+                "plan": data.get("plan", [])
+            }
+        return {"suggestions": "分析错题后，建议你重点复习相关知识点。", "plan": ["回顾基础概念", "多做针对练习", "查看答案解析"]}
+    except Exception as e:
+        print(f"生成学习建议出错：{e}")
+        return {"suggestions": "暂时无法生成建议，请查看每道题的解析来学习。", "plan": ["查看错题解析", "重新练习相关题目"]}
 
 @app.get("/api/user/answers")
 async def get_user_answers(
