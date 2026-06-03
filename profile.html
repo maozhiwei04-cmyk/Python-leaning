@@ -380,35 +380,92 @@
         }
 
         /* 技能雷达图 */
-        .skills-radar {
+        /* 仪表盘指标卡片 */
+        .dashboard-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
             display: flex;
-            justify-content: center;
-            margin-bottom: 10px;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
         }
 
-        .radar-container {
-            position: relative;
-            width: 160px;
-            height: 160px;
+        .metric-icon {
+            font-size: 18px;
         }
 
-        .radar-svg {
-            width: 100%;
-            height: 100%;
+        .metric-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
         }
 
-        .radar-labels {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            font-size: 10px;
+        .metric-label {
+            font-size: 11px;
             color: var(--text-secondary);
         }
 
-        .radar-labels span {
-            position: absolute;
+        /* 仪表盘分区 */
+        .dashboard-section {
+            margin-top: 14px;
+        }
+
+        .dashboard-section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        /* 练习标签 */
+        .topic-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .topic-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* 薄弱环节列表 */
+        .weak-topics {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .weak-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .weak-item-name {
+            color: var(--text-primary);
+        }
+
+        .weak-item-count {
+            color: var(--error-color, #ef4444);
+            font-weight: 600;
+            font-size: 11px;
         }
 
         /* 图表容器 */
@@ -758,6 +815,226 @@
             box-shadow: 0 6px 20px rgba(99,102,241,0.4);
         }
 
+        /* 学习建议增强样式 */
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+        }
+
+        .suggestion-card {
+            background: var(--hover-bg);
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            animation: slideUp 0.4s ease;
+        }
+
+        .suggestion-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.08);
+        }
+
+        .suggestion-card.priority-high {
+            border-left: 4px solid var(--error-color);
+        }
+
+        .suggestion-card.priority-medium {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .suggestion-card.priority-low {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .suggestion-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .suggestion-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .suggestion-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .suggestion-badge {
+            margin-left: auto;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .suggestion-body {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+
+        .suggestion-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .suggestion-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 7px 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .suggestion-list li:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-list .list-marker {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            margin-top: 1px;
+        }
+
+        .suggestion-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .suggestion-topic-tag {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .suggestion-topic-tag.weak {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error-color);
+        }
+
+        .suggestion-topic-tag.strong {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-color);
+        }
+
+        .suggestion-topic-tag.new {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary-color);
+        }
+
+        /* 进度环形指标 */
+        .suggestion-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .suggestion-metric {
+            text-align: center;
+            padding: 10px 6px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+
+        .suggestion-metric-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .suggestion-metric-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* 每日计划特殊样式 */
+        .daily-plan-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(139, 92, 246, 0.05));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .daily-plan-card .suggestion-list li {
+            padding: 9px 0;
+        }
+
+        .daily-plan-card .list-marker {
+            background: var(--primary-color);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* 分类进度条 */
+        .category-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin: 8px 0;
+        }
+
+        .category-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .category-bar-label {
+            width: 70px;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+            text-align: right;
+        }
+
+        .category-bar-track {
+            flex: 1;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .category-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        .category-bar-pct {
+            width: 36px;
+            flex-shrink: 0;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
         /* 美化滚动条 */
         ::-webkit-scrollbar {
             width: 8px;
@@ -843,6 +1120,10 @@
 
         .green-preview {
             background: linear-gradient(135deg, #14532d, #166534);
+        }
+
+        .pink-preview {
+            background: linear-gradient(135deg, #831843, #9d174d);
         }
 
         .theme-option span {
@@ -1018,19 +1299,16 @@
                             <div class="portrait-item">
                                 <div class="portrait-item-header">
                                     <span class="portrait-item-label">学习状态</span>
-                                    <span class="portrait-item-value">学习中</span>
+                                    <span class="portrait-item-value" id="learningStatusText">加载中...</span>
                                 </div>
-                                <div style="font-size: 12px; color: var(--success-color); margin-top: 4px;">📈 最近7天学习活跃 | 连续学习5天</div>
+                                <div id="learningStatusDetail" style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;"></div>
                             </div>
                             <div class="portrait-item">
                                 <div class="portrait-item-header">
                                     <span class="portrait-item-label">感兴趣的话题</span>
                                 </div>
-                                <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
-                                    <span style="padding: 4px 10px; background: rgba(99,102,241,0.2); border-radius: 12px; font-size: 11px;">Python基础</span>
-                                    <span style="padding: 4px 10px; background: rgba(99,102,241,0.2); border-radius: 12px; font-size: 11px;">条件判断</span>
-                                    <span style="padding: 4px 10px; background: rgba(99,102,241,0.2); border-radius: 12px; font-size: 11px;">循环结构</span>
-                                    <span style="padding: 4px 10px; background: rgba(99,102,241,0.2); border-radius: 12px; font-size: 11px;">文件操作</span>
+                                <div id="interestTopics" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                                    <span style="font-size: 12px; color: var(--text-secondary);">加载中...</span>
                                 </div>
                             </div>
                         </div>
@@ -1038,74 +1316,40 @@
                         <div class="portrait-card">
                             <div class="portrait-card-header">
                                 <div class="portrait-card-icon">📊</div>
-                                <span class="portrait-card-title">能力评估</span>
+                                <span class="portrait-card-title">学习仪表盘</span>
                             </div>
-                            <div class="skills-radar">
-                                <div class="radar-container">
-                                    <svg viewBox="0 0 200 200" class="radar-svg">
-                                        <polygon points="100,10 190,60 190,140 100,190 10,140 10,60" fill="none" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
-                                        <polygon points="100,30 170,70 170,130 100,170 30,130 30,70" fill="none" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
-                                        <polygon points="100,50 150,80 150,120 100,150 50,120 50,80" fill="none" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
-                                        <polygon points="100,70 130,90 130,110 100,130 70,110 70,90" fill="none" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
-                                        <line x1="100" y1="10" x2="100" y2="190" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
-                                        <line x1="10" y1="60" x2="190" y2="60" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
-                                        <line x1="10" y1="140" x2="190" y2="140" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
-                                        <polygon points="100,25 167.5,62.5 167.5,137.5 100,175 32.5,137.5 32.5,62.5" fill="rgba(99,102,241,0.2)" stroke="#6366f1" stroke-width="2"/>
-                                    </svg>
-                                    <div class="radar-labels">
-                                        <span style="top: 5px; left: 50%; transform: translateX(-50%);">基础语法</span>
-                                        <span style="top: 50%; right: 5px; transform: translateY(-50%);">条件判断</span>
-                                        <span style="bottom: 5px; left: 50%; transform: translateX(-50%);">循环结构</span>
-                                        <span style="top: 50%; left: 5px; transform: translateY(-50%);">函数定义</span>
-                                        <span style="top: 20%; left: 15%;">数据类型</span>
-                                        <span style="top: 20%; right: 15%;">文件操作</span>
-                                    </div>
+                            <div class="dashboard-metrics">
+                                <div class="metric-card">
+                                    <div class="metric-icon">📝</div>
+                                    <div class="metric-value" id="dashTotalQuestions">0</div>
+                                    <div class="metric-label">已做题目</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-icon">🎯</div>
+                                    <div class="metric-value" id="dashAccuracy">0%</div>
+                                    <div class="metric-label">正确率</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-icon">📅</div>
+                                    <div class="metric-value" id="dashStudyDays">0</div>
+                                    <div class="metric-label">学习天数</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-icon">🔥</div>
+                                    <div class="metric-value" id="dashStreak">0天</div>
+                                    <div class="metric-label">连续打卡</div>
                                 </div>
                             </div>
-                            <div style="margin-top: 16px;">
-                                <div class="portrait-item small">
-                                    <div class="portrait-item-header">
-                                        <span class="portrait-item-label">变量与数据类型</span>
-                                        <span class="portrait-item-value">85%</span>
-                                    </div>
-                                    <div class="progress-container mini">
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 85%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
-                                        </div>
-                                    </div>
+                            <div class="dashboard-section">
+                                <div class="dashboard-section-title">🏷️ 常用练习</div>
+                                <div class="topic-tags" id="topicTags">
+                                    <span style="color:var(--text-secondary);font-size:12px;">暂无数据</span>
                                 </div>
-                                <div class="portrait-item small">
-                                    <div class="portrait-item-header">
-                                        <span class="portrait-item-label">条件判断</span>
-                                        <span class="portrait-item-value">72%</span>
-                                    </div>
-                                    <div class="progress-container mini">
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 72%; background: linear-gradient(90deg, #3b82f6, #60a5fa);"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="portrait-item small">
-                                    <div class="portrait-item-header">
-                                        <span class="portrait-item-label">循环结构</span>
-                                        <span class="portrait-item-value">60%</span>
-                                    </div>
-                                    <div class="progress-container mini">
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 60%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="portrait-item small">
-                                    <div class="portrait-item-header">
-                                        <span class="portrait-item-label">函数定义</span>
-                                        <span class="portrait-item-value">45%</span>
-                                    </div>
-                                    <div class="progress-container mini">
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 45%; background: linear-gradient(90deg, #ef4444, #f87171);"></div>
-                                        </div>
-                                    </div>
+                            </div>
+                            <div class="dashboard-section">
+                                <div class="dashboard-section-title">⚠️ 需要加强</div>
+                                <div class="weak-topics" id="weakTopics">
+                                    <span style="color:var(--text-secondary);font-size:12px;">暂无数据</span>
                                 </div>
                             </div>
                         </div>
@@ -1116,59 +1360,48 @@
                                 <span class="portrait-card-title">学习趋势</span>
                             </div>
                             <div class="chart-container">
-                                <div class="chart-bars">
+                                <div class="chart-bars" id="trendBars">
                                     <div class="chart-bar">
-                                        <div class="bar-fill" style="height: 40%;"></div>
+                                        <div class="bar-fill" style="height: 5%;" data-duration="加载中..."></div>
                                         <span class="bar-label">周一</span>
                                     </div>
                                     <div class="chart-bar">
-                                        <div class="bar-fill" style="height: 65%;"></div>
+                                        <div class="bar-fill" style="height: 5%;" data-duration="加载中..."></div>
                                         <span class="bar-label">周二</span>
                                     </div>
                                     <div class="chart-bar">
-                                        <div class="bar-fill" style="height: 50%;"></div>
+                                        <div class="bar-fill" style="height: 5%;" data-duration="加载中..."></div>
                                         <span class="bar-label">周三</span>
                                     </div>
                                     <div class="chart-bar">
-                                        <div class="bar-fill" style="height: 80%;"></div>
+                                        <div class="bar-fill" style="height: 5%;" data-duration="加载中..."></div>
                                         <span class="bar-label">周四</span>
                                     </div>
                                     <div class="chart-bar">
-                                        <div class="bar-fill" style="height: 70%;"></div>
+                                        <div class="bar-fill" style="height: 5%;" data-duration="加载中..."></div>
                                         <span class="bar-label">周五</span>
                                     </div>
                                     <div class="chart-bar">
-                                        <div class="bar-fill" style="height: 90%;"></div>
+                                        <div class="bar-fill" style="height: 5%;" data-duration="加载中..."></div>
                                         <span class="bar-label">周六</span>
                                     </div>
                                     <div class="chart-bar">
-                                        <div class="bar-fill" style="height: 85%;"></div>
+                                        <div class="bar-fill" style="height: 5%;" data-duration="加载中..."></div>
                                         <span class="bar-label">周日</span>
                                     </div>
                                 </div>
                                 <div class="chart-legend">
-                                    <span>本周学习时长趋势</span>
+                                    <span id="trendLegend">本周学习时长趋势</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="portrait-card">
+                        <div class="portrait-card" id="suggestionsCard" style="grid-column: 1 / -1;">
                             <div class="portrait-card-header">
                                 <div class="portrait-card-icon">💡</div>
-                                <span class="portrait-card-title">学习建议</span>
+                                <span class="portrait-card-title">个性化学习建议</span>
                             </div>
-                            <div style="padding: 12px; background: rgba(245,158,11,0.1); border-radius: 10px; margin-bottom: 10px;">
-                                <div style="font-size: 13px; font-weight: 600; color: var(--warning-color); margin-bottom: 6px;">📌 重点提升</div>
-                                <div style="font-size: 12px; color: var(--text-secondary);">建议加强函数定义和面向对象编程的学习，这是进阶学习的基础。</div>
-                            </div>
-                            <div style="padding: 12px; background: rgba(16,185,129,0.1); border-radius: 10px; margin-bottom: 10px;">
-                                <div style="font-size: 13px; font-weight: 600; color: var(--success-color); margin-bottom: 6px;">✨ 学习亮点</div>
-                                <div style="font-size: 12px; color: var(--text-secondary);">变量与数据类型掌握较好，基础扎实，继续保持！</div>
-                            </div>
-                            <div style="padding: 12px; background: rgba(99,102,241,0.1); border-radius: 10px;">
-                                <div style="font-size: 13px; font-weight: 600; color: var(--primary-color); margin-bottom: 6px;">📚 推荐学习</div>
-                                <div style="font-size: 12px; color: var(--text-secondary);">建议学习函数参数、返回值和递归调用，完成相关练习题巩固知识。</div>
-                            </div>
+                            <div style="text-align: center; color: var(--text-secondary); font-size: 12px; padding: 20px;">加载中...</div>
                         </div>
                     </div>
                 </div>
@@ -1515,30 +1748,12 @@
         }
 
         async function loadLearningProgress() {
-            try {
-                const [progressRes, fullRes] = await Promise.all([
-                    fetch('/api/progress', { headers: { 'Authorization': `Bearer ${token}` } }),
-                    fetch('/api/profile/full', { headers: { 'Authorization': `Bearer ${token}` } })
-                ]);
-                if (progressRes.ok) {
-                    const data = await progressRes.json();
-                    updateSkillsDisplay(data.progress);
-                }
-                if (fullRes.ok) {
-                    const full = await fullRes.json();
-                    updateLearningTrend(full.daily_records);
-                }
-            } catch (error) {
-                console.error('获取学习进度失败:', error);
-            }
+            // 学习进度数据已由 loadProfileStatistics 通过 /api/profile/full 获取
         }
 
         function updateFullProfile(full) {
             // 更新准确率
-            const accuracyEl = document.querySelector('.portrait-item-value');
-            const allItems = document.querySelectorAll('.portrait-item-value');
-            if (allItems.length >= 2) allItems[1].textContent = full.stats.accuracy + '%';
-            if (allItems.length >= 3) allItems[2].textContent = calculateStudyDays(full.user.created_at);
+            document.getElementById('correctRate').textContent = full.stats.accuracy + '%';
 
             // 更新每周学习时间
             document.getElementById('totalStudyHours').textContent = (full.stats.weekly_time / 60).toFixed(1) || '0';
@@ -1546,13 +1761,17 @@
             // 更新经验值进度
             updateXPDisplay(full.user.learning_level, full.user.completed_exercises, full.stats.mastered_topics, full.user.total_practice_time);
 
-            // 更新学习趋势
+            // 更新学习趋势（基于每日学习时间记录）
             updateLearningTrend(full.daily_records);
 
-            // 更新学习建议
-            if (full.progress_list) {
-                updateSkillsBasedOnStats({ progress_list: full.progress_list, category_stats: full.category_stats });
-            }
+            // 更新学习仪表盘
+            updateDashboard(full);
+
+            // 更新感兴趣的话题
+            updateInterestTopics(full.progress_list);
+
+            // 更新学习状态
+            updateLearningStatus(full.daily_records, full.stats);
         }
 
         function updateXPDisplay(level, exercises, topics, practiceTime) {
@@ -1585,62 +1804,290 @@
         }
 
         function updateLearningTrend(dailyRecords) {
-            const bars = document.querySelectorAll('.chart-bar .bar-fill');
+            const bars = document.querySelectorAll('#trendBars .bar-fill');
+            const legendEl = document.getElementById('trendLegend');
             const dayMap = { 0: '周日', 1: '周一', 2: '周二', 3: '周三', 4: '周四', 5: '周五', 6: '周六' };
-
+            if (!bars || bars.length === 0) return;
             if (!dailyRecords || dailyRecords.length === 0) {
-                bars.forEach(b => { b.style.height = '10%'; b.setAttribute('data-duration', '无数据'); });
+                bars.forEach(b => { b.style.height = '5%'; b.setAttribute('data-duration', '暂无记录'); b.title = '暂无记录'; b.style.cursor = 'default'; });
+                if (legendEl) legendEl.textContent = '本周暂无学习记录';
                 return;
             }
-
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            const monday = new Date(now);
+            monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+            monday.setHours(0, 0, 0, 0);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+            sunday.setHours(23, 59, 59, 999);
             const dataByDay = {};
             dailyRecords.forEach(r => {
                 const d = new Date(r.date);
-                const day = dayMap[d.getDay()];
-                if (!dataByDay[day]) dataByDay[day] = 0;
-                dataByDay[day] += r.duration_minutes;
+                if (d >= monday && d <= sunday) {
+                    const day = dayMap[d.getDay()];
+                    if (!dataByDay[day]) dataByDay[day] = 0;
+                    dataByDay[day] += (r.duration_minutes || 0);
+                }
             });
-
+            if (Object.keys(dataByDay).length === 0) {
+                dailyRecords.forEach(r => {
+                    const d = new Date(r.date);
+                    const day = dayMap[d.getDay()];
+                    if (!dataByDay[day]) dataByDay[day] = 0;
+                    dataByDay[day] += (r.duration_minutes || 0);
+                });
+            }
             const maxMin = Math.max(...Object.values(dataByDay), 1);
-
             bars.forEach(bar => {
                 const label = bar.nextElementSibling;
                 const dayName = label ? label.textContent : '';
                 const mins = dataByDay[dayName] || 0;
-                const pct = Math.max(5, Math.round((mins / maxMin) * 100));
+                const pct = Math.max(4, Math.round((mins / maxMin) * 100));
                 bar.style.height = pct + '%';
                 bar.setAttribute('data-duration', mins > 0 ? formatDuration(mins) : '无记录');
-                bar.setAttribute('title', `${dayName}: ${mins > 0 ? formatDuration(mins) : '无记录'}`);
-                bar.style.cursor = 'pointer';
+                bar.title = `${dayName}: ${mins > 0 ? formatDuration(mins) : '无记录'}`;
+                bar.style.cursor = mins > 0 ? 'pointer' : 'default';
             });
-
-            // 更新图例
-            const legend = document.querySelector('.chart-legend span');
-            if (legend) {
+            if (legendEl) {
                 const totalMin = Object.values(dataByDay).reduce((s, m) => s + m, 0);
-                legend.textContent = `本周学习时长: ${formatDuration(totalMin)}`;
+                const activeDays = Object.values(dataByDay).filter(m => m > 0).length;
+                legendEl.textContent = totalMin > 0 ? `本周学习时长: ${formatDuration(totalMin)} (${activeDays}天)` : '本周暂无学习记录';
             }
         }
 
         function updateSuggestions(sug) {
-            const container = document.querySelector('#learningTab .portrait-card:last-child');
-            if (!container || !sug.suggestions) return;
+            const container = document.getElementById('suggestionsCard');
+            if (!container) return;
 
-            let html = '<div class="portrait-card-header"><div class="portrait-card-icon">💡</div><span class="portrait-card-title">学习建议</span></div>';
-            sug.suggestions.forEach(s => {
-                const colors = { improve: 'var(--error-color)', strength: 'var(--success-color)', next: 'var(--primary-color)', start: 'var(--warning-color)' };
-                html += `<div class="portrait-item" style="margin-top:8px;">
-                    <div style="font-weight:600;color:${colors[s.type] || 'var(--primary-color)'};margin-bottom:4px;">${s.title}</div>
-                    <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;">${s.content}</div>
-                </div>`;
+            if (!sug.suggestions || sug.suggestions.length === 0) {
+                container.innerHTML = '<div class="portrait-card-header"><div class="portrait-card-icon">💡</div><span class="portrait-card-title">个性化学习建议</span></div><div style="text-align:center;color:var(--text-secondary);font-size:13px;padding:30px;">开始学习后可获得个性化建议</div>';
+                return;
+            }
+
+            let html = '<div class="portrait-card-header"><div class="portrait-card-icon">💡</div><span class="portrait-card-title">个性化学习建议</span></div>';
+            html += '<div class="suggestions-grid">';
+
+            sug.suggestions.forEach((s, index) => {
+                const priorityClass = s.priority <= 2 ? 'priority-high' : s.priority <= 4 ? 'priority-medium' : 'priority-low';
+                const extraClass = s.type === 'daily_plan' ? ' daily-plan-card' : '';
+
+                html += `<div class="suggestion-card${extraClass} ${priorityClass}" style="animation-delay:${index * 0.05}s">`;
+
+                // Header
+                html += '<div class="suggestion-header">';
+                html += `<div class="suggestion-icon">${s.icon || '💡'}</div>`;
+                html += `<span class="suggestion-title">${s.title}</span>`;
+                if (s.priority === 1) {
+                    html += '<span class="suggestion-badge" style="background:rgba(239,68,68,0.15);color:var(--error-color);">优先</span>';
+                } else if (s.priority === 2) {
+                    html += '<span class="suggestion-badge" style="background:rgba(245,158,11,0.15);color:var(--warning-color);">重要</span>';
+                }
+                html += '</div>';
+
+                // Body content
+                if (s.content) {
+                    html += `<div class="suggestion-body">${s.content}</div>`;
+                }
+
+                // Different rendering based on type
+                switch (s.type) {
+                    case 'daily_plan':
+                        if (s.items && s.items.length > 0) {
+                            html += '<ul class="suggestion-list">';
+                            s.items.forEach((item, i) => {
+                                html += `<li><span class="list-marker">${i + 1}</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                        break;
+
+                    case 'improve':
+                        if (s.topics && s.topics.length > 0) {
+                            html += '<div class="suggestion-topics">';
+                            s.topics.forEach(t => {
+                                html += `<span class="suggestion-topic-tag weak">⚠️ ${t.topic} (${t.wrong_count}题)</span>`;
+                            });
+                            html += '</div>';
+                        }
+                        if (s.action_plan) {
+                            html += '<ul class="suggestion-list">';
+                            s.action_plan.forEach(item => {
+                                html += `<li><span class="list-marker" style="background:rgba(239,68,68,0.2);color:var(--error-color);">➤</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                        break;
+
+                    case 'progress':
+                        if (s.stats) {
+                            html += '<div class="suggestion-metrics">';
+                            html += `<div class="suggestion-metric"><div class="suggestion-metric-value">${s.stats.mastered}</div><div class="suggestion-metric-label">已掌握</div></div>`;
+                            html += `<div class="suggestion-metric"><div class="suggestion-metric-value">${s.stats.learning}</div><div class="suggestion-metric-label">学习中</div></div>`;
+                            html += `<div class="suggestion-metric"><div class="suggestion-metric-value">${s.stats.total}</div><div class="suggestion-metric-label">总知识点</div></div>`;
+                            if (s.next_level_requirements) {
+                                html += `<div class="suggestion-metric"><div class="suggestion-metric-value">${s.next_level_requirements.estimated_days}天</div><div class="suggestion-metric-label">预计升级</div></div>`;
+                            }
+                            html += '</div>';
+                        }
+                        if (s.action_plan) {
+                            html += '<ul class="suggestion-list">';
+                            s.action_plan.forEach(item => {
+                                html += `<li><span class="list-marker" style="background:rgba(99,102,241,0.2);color:var(--primary-color);">📌</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                        break;
+
+                    case 'category_analysis':
+                        if (s.categories && s.categories.length > 0) {
+                            const sortedCats = [...s.categories].sort((a, b) => b.avg_progress - a.avg_progress);
+                            html += '<div class="category-bars">';
+                            sortedCats.forEach(cat => {
+                                const barColor = cat.avg_progress >= 70 ? 'var(--success-color)' :
+                                                 cat.avg_progress >= 30 ? 'var(--warning-color)' : 'var(--error-color)';
+                                html += `<div class="category-bar-row">
+                                    <span class="category-bar-label">${cat.category}</span>
+                                    <div class="category-bar-track">
+                                        <div class="category-bar-fill" style="width:${Math.max(5, cat.avg_progress)}%;background:${barColor};"></div>
+                                    </div>
+                                    <span class="category-bar-pct">${cat.avg_progress}%</span>
+                                </div>`;
+                            });
+                            html += '</div>';
+                        }
+                        if (s.action_plan) {
+                            html += '<ul class="suggestion-list">';
+                            s.action_plan.forEach(item => {
+                                html += `<li><span class="list-marker" style="background:rgba(139,92,246,0.2);color:var(--secondary-color);">📂</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                        break;
+
+                    case 'habit':
+                        if (s.items && s.items.length > 0) {
+                            html += '<ul class="suggestion-list">';
+                            s.items.forEach(item => {
+                                html += `<li><span class="list-marker" style="background:rgba(16,185,129,0.2);color:var(--success-color);">✓</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                        break;
+
+                    case 'next':
+                        if (s.recommended_topics && s.recommended_topics.length > 0) {
+                            html += '<div class="suggestion-topics">';
+                            s.recommended_topics.forEach(t => {
+                                html += `<span class="suggestion-topic-tag new">📚 ${t.topic}</span>`;
+                            });
+                            html += '</div>';
+                        }
+                        if (s.action_plan) {
+                            html += '<ul class="suggestion-list">';
+                            s.action_plan.forEach(item => {
+                                html += `<li><span class="list-marker" style="background:rgba(99,102,241,0.2);color:var(--primary-color);">🚀</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                        break;
+
+                    case 'strength':
+                        if (s.topics && s.topics.length > 0) {
+                            html += '<div class="suggestion-topics">';
+                            s.topics.forEach(t => {
+                                html += `<span class="suggestion-topic-tag strong">✅ ${t.topic}</span>`;
+                            });
+                            html += '</div>';
+                        }
+                        if (s.action_plan) {
+                            html += '<ul class="suggestion-list">';
+                            s.action_plan.forEach(item => {
+                                html += `<li><span class="list-marker" style="background:rgba(16,185,129,0.2);color:var(--success-color);">✨</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                        break;
+
+                    case 'start':
+                        if (s.action_plan) {
+                            html += '<ul class="suggestion-list">';
+                            s.action_plan.forEach(item => {
+                                html += `<li><span class="list-marker" style="background:rgba(245,158,11,0.2);color:var(--warning-color);">🌟</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                        break;
+
+                    default:
+                        if (s.action_plan) {
+                            html += '<ul class="suggestion-list">';
+                            s.action_plan.forEach(item => {
+                                html += `<li><span class="list-marker" style="background:rgba(99,102,241,0.15);">•</span><span>${item}</span></li>`;
+                            });
+                            html += '</ul>';
+                        }
+                }
+
+                html += '</div>';
             });
 
-            // 找到学习建议卡片并更新
-            const cards = document.querySelectorAll('#learningTab .portrait-card');
-            const lastCard = cards[cards.length - 1];
-            if (lastCard) {
-                lastCard.innerHTML = html;
+            html += '</div>';
+
+            // 添加用户统计摘要（如果有）
+            if (sug.user_stats) {
+                const us = sug.user_stats;
+                html += '<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border-color);">';
+                html += `<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);"><span>🔥</span>连续学习<strong style="color:var(--text-primary);">${us.streak}</strong>天</div>`;
+                html += `<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);"><span>⏰</span>本周学习<strong style="color:var(--text-primary);">${us.week_total_minutes}</strong>分钟</div>`;
+                html += `<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);"><span>📒</span>笔记<strong style="color:var(--text-primary);">${us.notes_count}</strong>篇</div>`;
+                html += `<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);"><span>❌</span>错题<strong style="color:var(--text-primary);">${us.total_wrong}</strong>道</div>`;
+                html += '</div>';
             }
+
+            container.innerHTML = html;
+        }
+
+        function updateInterestTopics(progressList) {
+            const container = document.getElementById('interestTopics');
+            if (!container) return;
+            if (!progressList || progressList.length === 0) {
+                container.innerHTML = '<span style="font-size:12px;color:var(--text-secondary);">暂无学习记录</span>';
+                return;
+            }
+            const studied = progressList.filter(p => p.progress > 0).sort((a, b) => b.progress - a.progress).slice(0, 8);
+            if (studied.length === 0) {
+                container.innerHTML = '<span style="font-size:12px;color:var(--text-secondary);">暂无学习记录</span>';
+                return;
+            }
+            container.innerHTML = studied.map(p => `<span style="padding:4px 10px;background:rgba(99,102,241,0.2);border-radius:12px;font-size:11px;">${p.topic}</span>`).join('');
+        }
+
+        function updateLearningStatus(dailyRecords, stats) {
+            const statusEl = document.getElementById('learningStatusText');
+            const detailEl = document.getElementById('learningStatusDetail');
+            if (!statusEl || !detailEl) return;
+            const mastered = stats.mastered_topics || 0;
+            const learning = stats.learning_topics || 0;
+            if (mastered + learning === 0) {
+                statusEl.textContent = '未开始';
+                detailEl.innerHTML = '<span style="color:var(--text-secondary);">开始你的第一道练习题吧！</span>';
+                return;
+            }
+            statusEl.textContent = mastered > learning ? '稳步前进' : learning > 0 ? '学习中' : '已掌握';
+            let activeDays = 0, streakText = '';
+            if (dailyRecords && dailyRecords.length > 0) {
+                activeDays = dailyRecords.length;
+                const dates = dailyRecords.map(r => r.date).sort().reverse();
+                let streak = 1;
+                for (let i = 0; i < dates.length - 1; i++) {
+                    const diffDays = Math.round((new Date(dates[i]) - new Date(dates[i + 1])) / 86400000);
+                    if (diffDays === 1) streak++; else break;
+                }
+                if (streak >= 2) streakText = ` | 连续学习${streak}天`;
+            }
+            const totalMin = dailyRecords ? dailyRecords.reduce((s, r) => s + (r.duration_minutes || 0), 0) : 0;
+            detailEl.innerHTML = `<span style="color:var(--success-color);">最近7天学习${activeDays}天${streakText} | 共${formatDuration(totalMin)}</span>`;
         }
 
         function getLevelBadge(level) {
@@ -1665,101 +2112,62 @@
         }
 
         function updateProfileWithStats(stats) {
-            // 更新统计数据
-            document.getElementById('totalQuestions').textContent = stats.code_submissions || 0;
             document.getElementById('totalNotes').textContent = stats.notes_count || 0;
-            
-            // 计算正确率
-            if (stats.code_submissions > 0) {
-                const rate = Math.round((stats.correct_submissions / stats.code_submissions) * 100);
-                document.getElementById('correctRate').textContent = rate + '%';
-            }
-            
-            // 更新能力评估
-            updateSkillsBasedOnStats(stats);
         }
 
-        function updateSkillsBasedOnStats(stats) {
-            // 根据统计数据动态更新能力评估
-            const masteryRate = stats.mastered_topics || 0;
-            const totalTopics = 30;
-            
-            // 更新雷达图数据
-            const skills = [
-                { name: '基础语法', value: Math.min(100, masteryRate * 3) },
-                { name: '数据类型', value: Math.min(100, (stats.correct_submissions || 0) * 2) },
-                { name: '条件判断', value: Math.min(100, masteryRate * 2.5) },
-                { name: '循环结构', value: Math.min(100, (stats.code_submissions || 0)) },
-                { name: '函数定义', value: Math.min(80, masteryRate * 2) },
-                { name: '文件操作', value: Math.min(60, masteryRate) }
-            ];
-            
-            updateSkillProgress(skills);
-        }
+        function updateDashboard(full) {
+            // 1. 更新指标卡片
+            document.getElementById('dashTotalQuestions').textContent = full.user.completed_exercises || 0;
+            document.getElementById('dashAccuracy').textContent = full.stats.accuracy + '%';
+            document.getElementById('dashStudyDays').textContent = calculateStudyDays(full.user.created_at);
 
-        function updateSkillsDisplay(progressList) {
-            // 根据学习进度更新技能显示
-            const skillMapping = {
-                '变量与数据类型': '基础语法',
-                '运算符': '基础语法',
-                '条件语句': '条件判断',
-                'for循环': '循环结构',
-                'while循环': '循环结构',
-                '函数定义与调用': '函数定义',
-                '文件读写': '文件操作'
-            };
-            
-            const skillTotals = {};
-            const skillCounts = {};
-            
-            progressList.forEach(item => {
-                const skillName = skillMapping[item.topic] || item.topic;
-                skillTotals[skillName] = (skillTotals[skillName] || 0) + item.progress;
-                skillCounts[skillName] = (skillCounts[skillName] || 0) + 1;
-            });
-            
-            const skills = Object.keys(skillTotals).map(name => ({
-                name: name,
-                value: Math.round(skillTotals[name] / skillCounts[name])
-            }));
-            
-            updateSkillProgress(skills);
-        }
-
-        function updateSkillProgress(skills) {
-            // 更新技能进度条
-            const skillElements = document.querySelectorAll('.portrait-item.small');
-            skillElements.forEach((el, index) => {
-                if (skills[index]) {
-                    const label = el.querySelector('.portrait-item-label');
-                    const value = el.querySelector('.portrait-item-value');
-                    const fill = el.querySelector('.progress-fill');
-                    
-                    if (label) label.textContent = skills[index].name;
-                    if (value) value.textContent = skills[index].value + '%';
-                    if (fill) fill.style.width = skills[index].value + '%';
+            // 计算连续打卡
+            const records = full.daily_records || [];
+            let streak = 0;
+            if (records.length > 0) {
+                const dates = records.map(r => r.date).sort().reverse();
+                const today = new Date().toISOString().slice(0, 10);
+                let checkDate = new Date(today);
+                for (const d of dates) {
+                    const expected = checkDate.toISOString().slice(0, 10);
+                    if (d === expected) {
+                        streak++;
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else if (d < expected) {
+                        break;
+                    }
                 }
-            });
-            
-            // 更新雷达图
-            updateRadarChart(skills);
-        }
+            }
+            document.getElementById('dashStreak').textContent = streak > 0 ? streak + '天' : '0天';
 
-        function updateRadarChart(skills) {
-            // 更新雷达图多边形点
-            const center = 100;
-            const maxRadius = 80;
-            const points = skills.map((skill, i) => {
-                const angle = (Math.PI * 2 * i) / skills.length - Math.PI / 2;
-                const radius = (skill.value / 100) * maxRadius;
-                const x = center + radius * Math.cos(angle);
-                const y = center + radius * Math.sin(angle);
-                return `${x},${y}`;
-            }).join(' ');
-            
-            const polygon = document.querySelector('.radar-svg polygon:last-of-type');
-            if (polygon) {
-                polygon.setAttribute('points', points);
+            // 2. 常用练习标签
+            const progressList = full.progress_list || [];
+            const practiced = progressList.filter(p => p.progress > 0).sort((a, b) => b.progress - a.progress);
+            const tagsContainer = document.getElementById('topicTags');
+            if (practiced.length > 0) {
+                const tagColors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#f97316', '#ec4899'];
+                tagsContainer.innerHTML = practiced.slice(0, 8).map((p, i) => {
+                    const color = tagColors[i % tagColors.length];
+                    return `<span class="topic-tag" style="background:${color}20;color:${color};border:1px solid ${color}40;">${p.topic}</span>`;
+                }).join('');
+            } else {
+                tagsContainer.innerHTML = '<span style="color:var(--text-secondary);font-size:12px;">暂无练习记录</span>';
+            }
+
+            // 3. 薄弱环节 - 进度最低的主题
+            const weakContainer = document.getElementById('weakTopics');
+            const weakList = practiced.length > 0
+                ? [...practiced].sort((a, b) => a.progress - b.progress).slice(0, 5)
+                : [];
+            if (weakList.length > 0) {
+                weakContainer.innerHTML = weakList.map(w => `
+                    <div class="weak-item">
+                        <span class="weak-item-name">${w.topic}</span>
+                        <span class="weak-item-count">${w.progress}%</span>
+                    </div>
+                `).join('');
+            } else {
+                weakContainer.innerHTML = '<span style="color:var(--text-secondary);font-size:12px;">暂无数据，做题后生成</span>';
             }
         }
 
@@ -1801,7 +2209,6 @@
 
         loadUserInfo();
         loadProfileStatistics();
-        loadLearningProgress();
         initStudyTime();
         initTheme();
     </script>

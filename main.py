@@ -1523,14 +1523,265 @@ async def learn(
         "review": results.get("review", "")
     }
 
+def enhanced_rule_analysis(code: str) -> list:
+    """增强的规则代码分析，检测各类Python错误"""
+    errors = []
+    lines = code.split('\n')
+
+    # 1. 语法错误检测
+    colon_keywords = ['if', 'elif', 'else', 'for', 'while', 'def', 'class', 'try', 'except', 'finally', 'with']
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        for kw in colon_keywords:
+            if stripped.startswith(kw + ' ') or stripped == kw:
+                if not stripped.rstrip().endswith(':'):
+                    errors.append({
+                        "type": "语法错误", "message": f"第{i}行：'{kw}'语句缺少冒号(:)",
+                        "description": f"Python中{kw}语句必须以冒号(:)结尾。缺少冒号会导致SyntaxError。",
+                        "line": i, "severity": "高",
+                        "solution": f"在{kw}语句末尾添加冒号",
+                        "corrected_code": stripped + ":"
+                    })
+                    break
+
+    # 2. 括号匹配
+    stack = []
+    pairs = {'(': ')', '[': ']', '{': '}'}
+    for i, line in enumerate(lines, 1):
+        for ch in line:
+            if ch in pairs:
+                stack.append((pairs[ch], i))
+            elif ch in pairs.values():
+                if stack and stack[-1][0] == ch:
+                    stack.pop()
+                elif not stack:
+                    errors.append({
+                        "type": "语法错误", "message": f"第{i}行：多余的'{ch}'",
+                        "description": f"'{ch}'前面没有匹配的左括号，这会导致语法错误。",
+                        "line": i, "severity": "高",
+                        "solution": "删除多余的右括号或添加匹配的左括号",
+                        "corrected_code": ""
+                    })
+    for expected, line_num in stack:
+        errors.append({
+            "type": "语法错误", "message": f"第{line_num}行：括号不匹配，缺少'{expected}'",
+            "description": f"在{line_num}行附近有左括号没有闭合，缺少对应的'{expected}'。",
+            "line": line_num, "severity": "高",
+            "solution": f"在合适位置添加'{expected}'以闭合括号",
+            "corrected_code": ""
+        })
+
+    # 3. 运行时错误：除零
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if ('/ len(' in line or '/len(' in line) and 'len(' in line:
+            errors.append({
+                "type": "运行时错误", "message": f"第{i}行：可能的除零错误(ZeroDivisionError)",
+                "description": "当使用len()的结果作为除数时，如果容器为空（len返回0），会触发ZeroDivisionError。",
+                "line": i, "severity": "高",
+                "solution": "在进行除法前检查容器是否为空：if len(x) == 0: return 0",
+                "corrected_code": ""
+            })
+        if '/ 0' in line or '/0' in line.replace(' ', ''):
+            if not stripped.startswith('#') and not stripped.startswith("'") and not stripped.startswith('"'):
+                errors.append({
+                    "type": "运行时错误", "message": f"第{i}行：直接除以0",
+                    "description": "除以0会触发ZeroDivisionError，这通常是逻辑错误。",
+                    "line": i, "severity": "高",
+                    "solution": "检查除数是否可能为0，添加判断条件",
+                    "corrected_code": ""
+                })
+
+    # 4. 未完成占位符
+    for i, line in enumerate(lines, 1):
+        if '____' in line:
+            errors.append({
+                "type": "代码不完整", "message": f"第{i}行：存在未完成的占位符'____'",
+                "description": "代码中有'____'占位符，表示此处需要填写实际代码。当前代码是不完整的。",
+                "line": i, "severity": "中",
+                "solution": "将____替换为实际的代码逻辑",
+                "corrected_code": ""
+            })
+
+    # 5. 条件永远为True/False
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if re.search(r'if\s+True\s*:', stripped):
+            errors.append({
+                "type": "逻辑错误", "message": f"第{i}行：条件永远为True",
+                "description": "if True: 条件永远成立，else分支永远不会执行。这可能不是预期的逻辑。",
+                "line": i, "severity": "中",
+                "solution": "检查条件表达式是否正确",
+                "corrected_code": ""
+            })
+        if re.search(r'if\s+False\s*:', stripped):
+            errors.append({
+                "type": "逻辑错误", "message": f"第{i}行：条件永远为False",
+                "description": "if False: 条件永远不成立，该分支永远不会执行。",
+                "line": i, "severity": "中",
+                "solution": "检查条件表达式是否正确",
+                "corrected_code": ""
+            })
+
+    # 6. range(len()) 风格建议
+    for i, line in enumerate(lines, 1):
+        if 'for' in line and 'range(len(' in line:
+            errors.append({
+                "type": "代码风格", "message": f"第{i}行：建议使用enumerate()代替range(len())",
+                "description": "使用range(len(list))遍历列表不是Pythonic的做法，建议使用enumerate()或直接遍历。",
+                "line": i, "severity": "低",
+                "solution": "使用 for i, item in enumerate(list) 或 for item in list",
+                "corrected_code": ""
+            })
+
+    # 7. 赋值语句不完整
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped.startswith('=') or (stripped.endswith('=') and not stripped.startswith('#') and '==' not in stripped):
+            errors.append({
+                "type": "语法错误", "message": f"第{i}行：赋值语句不完整",
+                "description": "赋值语句需要有左值和右值。以=开头或结尾的语句是不完整的。",
+                "line": i, "severity": "高",
+                "solution": "补全赋值语句的左右两边",
+                "corrected_code": ""
+            })
+
+    # 8. 空代码块(pass)
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped == 'pass' and i > 1:
+            prev = lines[i-2].strip() if i >= 2 else ""
+            if prev and (prev.endswith(':') or any(prev.startswith(kw) for kw in colon_keywords)):
+                errors.append({
+                    "type": "代码不完整", "message": f"第{i}行：空代码块(仅pass)",
+                    "description": "代码块中只有pass语句，表示此处的功能尚未实现。",
+                    "line": i, "severity": "低",
+                    "solution": "实现实际的代码逻辑替换pass语句",
+                    "corrected_code": ""
+                })
+
+    # 9. f-string大括号不匹配
+    for i, line in enumerate(lines, 1):
+        if ('f"' in line or "f'" in line) and not line.strip().startswith('#'):
+            open_b = line.count('{') - line.count('{{') * 2
+            close_b = line.count('}') - line.count('}}') * 2
+            if open_b != close_b:
+                errors.append({
+                    "type": "语法错误", "message": f"第{i}行：f-string中大括号不匹配",
+                    "description": f"f-string中的大括号需要成对出现。",
+                    "line": i, "severity": "高",
+                    "solution": "检查并修正f-string中的大括号配对",
+                    "corrected_code": ""
+                })
+
+    # 10. 缩进混用检测
+    has_tab = any(line.startswith('\t') for line in lines)
+    has_space = any(line.startswith(' ') for line in lines)
+    if has_tab and has_space:
+        errors.append({
+            "type": "代码风格", "message": "缩进方式不一致",
+            "description": "代码中同时使用了Tab和空格进行缩进，可能导致IndentationError。",
+            "line": 1, "severity": "中",
+            "solution": "统一使用空格（推荐4个空格）进行缩进",
+            "corrected_code": ""
+        })
+
+    return errors
+
+
 @app.get("/api/code/analyze")
-async def analyze_code(
+async def analyze_code_get(
     code: str = Query(..., description="待分析的Python代码"),
     current_user: dict = Depends(get_current_user)
 ):
     """分析Python代码"""
     result = await coordinator.analyze_code(code)
     return result
+
+
+@app.post("/api/analyze-code")
+async def analyze_code_post(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """分析Python代码（POST）- 综合规则检测 + AI分析"""
+    code = request.get("code", "")
+    if not code.strip():
+        return {"errors": [], "suggestions": [], "optimized_code": ""}
+
+    # 1. 先用增强的规则检测
+    rule_errors = enhanced_rule_analysis(code)
+
+    # 2. 再用AI深度分析
+    system_prompt = """你是一个专业的Python代码审查专家。请仔细分析以下代码中的所有问题：
+
+1. 语法错误（SyntaxError）：缺少冒号、括号不匹配、缩进错误、关键字拼写错误等
+2. 运行时错误（RuntimeError）：除零错误、索引越界、类型错误、变量未定义、NoneType错误等
+3. 逻辑错误：条件判断错误、循环边界错误、错误的数据处理逻辑等
+4. 代码风格问题：PEP8规范、变量命名、代码结构等
+5. 安全隐患：eval/insecure deserialization等
+6. 性能问题：不必要的循环嵌套、低效的数据结构使用等
+
+请以JSON格式返回（只返回JSON，不要其他文字）：
+{
+    "errors": [
+        {
+            "type": "错误类型",
+            "message": "简短标题",
+            "description": "详细说明这个错误",
+            "line": 行号数字,
+            "severity": "高/中/低",
+            "solution": "具体的修复建议",
+            "corrected_code": "修复后的代码片段"
+        }
+    ],
+    "suggestions": [
+        {"type": "代码风格/性能优化/最佳实践", "message": "建议内容"}
+    ],
+    "optimized_code": "整体优化后的完整代码"
+}
+
+注意：line字段必须是数字，corrected_code是修复后的代码（不是原始代码），如果没有错误则errors为空数组[]。"""
+
+    prompt = f"请审查并分析这段Python代码中的所有问题和错误：\n\n```python\n{code}\n```"
+
+    ai_errors = []
+    ai_suggestions = []
+    optimized_code = ""
+
+    try:
+        ai_response = await call_deepseek_api(prompt, system_prompt, temperature=0.3)
+        json_match = re.search(r'\{[\s\S]*\}', ai_response)
+        if json_match:
+            ai_result = json.loads(json_match.group())
+            ai_errors = ai_result.get("errors", [])
+            ai_suggestions = ai_result.get("suggestions", [])
+            optimized_code = ai_result.get("optimized_code", "")
+    except Exception as e:
+        print(f"AI分析失败: {e}")
+
+    # 3. 合并规则检测和AI分析结果，去重
+    all_errors = list(rule_errors)
+    existing_messages = {e.get("message", "") for e in rule_errors}
+    for e in ai_errors:
+        if e.get("message", "") not in existing_messages:
+            all_errors.append(e)
+            existing_messages.add(e.get("message", ""))
+
+    # 合并建议
+    all_suggestions = ai_suggestions[:]
+
+    # 基于错误自动生成建议
+    if not any(e.get("severity") == "高" for e in all_errors) and all_errors:
+        all_suggestions.append({"type": "整体评价", "message": "代码有一些小问题，但不影响基本逻辑，注意细节即可"})
+    if not all_errors:
+        all_suggestions.append({"type": "整体评价", "message": "未检测到明显错误，代码质量良好！继续保持。"})
+
+    return {
+        "errors": all_errors,
+        "suggestions": all_suggestions,
+        "optimized_code": optimized_code
+    }
 
 @app.post("/api/code/explain")
 async def explain_code(
@@ -1635,6 +1886,23 @@ async def run_code(
     # 更新用户的完成练习数和练习时长
     cursor.execute(
         "UPDATE users SET completed_exercises = completed_exercises + 1, total_practice_time = total_practice_time + 5 WHERE id = ?",
+        (current_user["id"],)
+    )
+
+    # 自动提升所有"未学习"的知识点为"学习中"并增长进度
+    cursor.execute(
+        "UPDATE learning_progress SET status = '学习中', progress = MIN(100, progress + 8) WHERE user_id = ? AND status = '未学习'",
+        (current_user["id"],)
+    )
+    # 随机提升一些"学习中"的知识点进度
+    cursor.execute(
+        "UPDATE learning_progress SET progress = MIN(100, progress + 5) WHERE user_id = ? AND status = '学习中' AND progress < 80 ORDER BY RANDOM() LIMIT 3",
+        (current_user["id"],)
+    )
+
+    # 进度达到80的自动晋级为"已掌握"
+    cursor.execute(
+        "UPDATE learning_progress SET status = '已掌握' WHERE user_id = ? AND progress >= 80 AND status = '学习中'",
         (current_user["id"],)
     )
 
@@ -2850,12 +3118,14 @@ async def add_wrong_answers(
 ):
     """批量添加错题"""
     wrong_list = request.get("wrong_answers", [])
-    if not wrong_list:
+    topic_stats = request.get("topic_stats")
+    if not wrong_list and not topic_stats:
         return {"message": "没有需要添加的错题"}
 
     conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
     cursor = conn.cursor()
     added = 0
+    topics_set = set()
     for wa in wrong_list:
         cursor.execute(
             "INSERT INTO wrong_answers (user_id, topic, question, options, correct_answer, user_answer, analysis, question_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -2870,7 +3140,52 @@ async def add_wrong_answers(
                 wa.get("question_type", "single_choice")
             )
         )
+        topic = wa.get("topic", "")
+        if topic:
+            topics_set.add(topic)
         added += 1
+
+    # 根据当次答题正确率直接更新知识点掌握度
+    if topic_stats and topic_stats.get("total", 0) > 0:
+        topic = topic_stats["topic"]
+        correct = topic_stats["correct"]
+        total = topic_stats["total"]
+        accuracy = round((correct / total) * 100)
+        if accuracy >= 80:
+            new_status = '已掌握'
+        elif accuracy >= 30:
+            new_status = '学习中'
+        else:
+            new_status = '未学习'
+        # 先确保记录存在（用户可能未访问过个人中心，learning_progress无记录）
+        cursor.execute("SELECT id FROM learning_progress WHERE user_id = ? AND topic = ?",
+                       (current_user["id"], topic))
+        if cursor.fetchone():
+            cursor.execute(
+                "UPDATE learning_progress SET status = ?, progress = ?, last_studied = CURRENT_TIMESTAMP WHERE user_id = ? AND topic = ?",
+                (new_status, accuracy, current_user["id"], topic)
+            )
+        else:
+            cursor.execute(
+                "INSERT INTO learning_progress (user_id, topic, status, progress, last_studied) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)",
+                (current_user["id"], topic, new_status, accuracy)
+            )
+
+    # 进度达到100的自动晋级为"已掌握"
+    cursor.execute(
+        "UPDATE learning_progress SET status = '已掌握' WHERE user_id = ? AND progress >= 100 AND status = '学习中'",
+        (current_user["id"],)
+    )
+
+    # 更新用户做题统计
+    total_questions = len(wrong_list)
+    if topic_stats and topic_stats.get("total", 0) > 0:
+        total_questions = topic_stats["total"]
+    cursor.execute(
+        "UPDATE users SET completed_exercises = completed_exercises + ?, total_practice_time = total_practice_time + 5 WHERE id = ?",
+        (total_questions, current_user["id"])
+    )
+
     conn.commit()
     conn.close()
     return {"message": f"已添加{added}道错题", "count": added}
@@ -3082,6 +3397,18 @@ async def get_full_profile(current_user: dict = Depends(get_current_user)):
     cursor.execute("SELECT username, email, learning_level, total_practice_time, completed_exercises, created_at FROM users WHERE id = ?", (current_user["id"],))
     user_row = cursor.fetchone()
 
+    # 初始化学习进度记录（如果不存在）
+    cursor.execute("SELECT COUNT(*) FROM learning_progress WHERE user_id = ?", (current_user["id"],))
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("SELECT topic FROM knowledge_points")
+        topics = [row[0] for row in cursor.fetchall()]
+        for topic in topics:
+            cursor.execute(
+                "INSERT INTO learning_progress (user_id, topic, status, progress) VALUES (?, ?, '未学习', 0)",
+                (current_user["id"], topic)
+            )
+        conn.commit()
+
     # 掌握的知识点数
     cursor.execute("SELECT COUNT(*) FROM learning_progress WHERE user_id = ? AND status = '已掌握'", (current_user["id"],))
     mastered_topics = cursor.fetchone()[0]
@@ -3116,12 +3443,13 @@ async def get_full_profile(current_user: dict = Depends(get_current_user)):
     # 各分类掌握情况
     cursor.execute("""
         SELECT kp.category, COUNT(*) as total,
-               COALESCE(SUM(CASE WHEN lp.status = '已掌握' THEN 1 ELSE 0 END), 0) as mastered
+               COALESCE(SUM(CASE WHEN lp.status = '已掌握' THEN 1 ELSE 0 END), 0) as mastered,
+               COALESCE(AVG(lp.progress), 0) as avg_progress
         FROM knowledge_points kp
         LEFT JOIN learning_progress lp ON kp.topic = lp.topic AND lp.user_id = ?
         GROUP BY kp.category
     """, (current_user["id"],))
-    category_stats = [{"category": r[0], "total": r[1], "mastered": r[2]} for r in cursor.fetchall()]
+    category_stats = [{"category": r[0], "total": r[1], "mastered": r[2], "avg_progress": round(r[3])} for r in cursor.fetchall()]
 
     conn.close()
 
@@ -3150,7 +3478,7 @@ async def get_full_profile(current_user: dict = Depends(get_current_user)):
 
 @app.get("/api/learning/suggestions")
 async def get_learning_suggestions(current_user: dict = Depends(get_current_user)):
-    """根据用户数据生成学习建议"""
+    """根据用户数据生成全面丰富的学习建议"""
     conn = sqlite3.connect(os.path.join(BASE_DIR, "users.db"))
     cursor = conn.cursor()
 
@@ -3188,46 +3516,294 @@ async def get_learning_suggestions(current_user: dict = Depends(get_current_user
     cursor.execute("SELECT COUNT(*) FROM knowledge_points", ())
     total_kp = cursor.fetchone()[0]
 
+    # 学习中但进度较低的知识点（卡住的内容）
+    cursor.execute(
+        "SELECT topic, progress FROM learning_progress WHERE user_id = ? AND status = '学习中' AND progress < 40 ORDER BY progress ASC LIMIT 5",
+        (current_user["id"],)
+    )
+    stuck_topics = [{"topic": r[0], "progress": r[1]} for r in cursor.fetchall()]
+
+    # 获取用户等级信息
+    cursor.execute("SELECT learning_level, total_practice_time, completed_exercises, created_at FROM users WHERE id = ?", (current_user["id"],))
+    user_row = cursor.fetchone()
+    user_level = user_row[0] if user_row else "初学者"
+    total_practice = user_row[1] if user_row else 0
+    completed_ex = user_row[2] if user_row else 0
+
+    # 近7天每日学习时间
+    start_date = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d")
+    cursor.execute("SELECT date, duration_minutes FROM daily_learning_time WHERE user_id = ? AND date >= ? ORDER BY date ASC", (current_user["id"], start_date))
+    daily_times = {r[0]: r[1] for r in cursor.fetchall()}
+    week_total = sum(daily_times.values())
+
+    # 各分类学习进度
+    cursor.execute("""
+        SELECT kp.category, COUNT(*) as total,
+               COALESCE(SUM(CASE WHEN lp.status = '已掌握' THEN 1 ELSE 0 END), 0) as mastered,
+               COALESCE(SUM(CASE WHEN lp.status = '学习中' THEN 1 ELSE 0 END), 0) as learning,
+               ROUND(COALESCE(AVG(CASE WHEN lp.status != '未学习' THEN lp.progress END), 0)) as avg_progress
+        FROM knowledge_points kp
+        LEFT JOIN learning_progress lp ON kp.topic = lp.topic AND lp.user_id = ?
+        GROUP BY kp.category
+    """, (current_user["id"],))
+    category_progress = [{"category": r[0], "total": r[1], "mastered": r[2], "learning": r[3], "avg_progress": r[4]} for r in cursor.fetchall()]
+
+    # 连续学习天数
+    cursor.execute("SELECT DISTINCT date FROM daily_learning_time WHERE user_id = ? ORDER BY date DESC LIMIT 30", (current_user["id"],))
+    all_dates = [r[0] for r in cursor.fetchall()]
+    streak = 0
+    if all_dates:
+        today = datetime.now().strftime("%Y-%m-%d")
+        check = datetime.now()
+        for i in range(30):
+            d = check.strftime("%Y-%m-%d")
+            if d in all_dates:
+                streak += 1
+                check = check - timedelta(days=1)
+            else:
+                if i == 0 and d != today:
+                    continue
+                break
+
+    # 总错题数
+    cursor.execute("SELECT COUNT(*) FROM wrong_answers WHERE user_id = ?", (current_user["id"],))
+    total_wrong = cursor.fetchone()[0]
+    cursor.execute("SELECT COUNT(*) FROM wrong_answers WHERE user_id = ? AND is_reviewed = TRUE", (current_user["id"],))
+    reviewed_wrong = cursor.fetchone()[0]
+
+    # 笔记数量
+    cursor.execute("SELECT COUNT(*) FROM learning_notes WHERE user_id = ?", (current_user["id"],))
+    notes_count = cursor.fetchone()[0]
+
     conn.close()
 
-    # 生成建议
+    # 等级配置
+    level_order = ["初学者", "入门", "初级", "中级", "高级", "专家", "大师"]
+    level_cfg = {
+        "初学者": {"daily_goal": 20, "weekly_ex": 15, "focus": "打好基础，掌握核心语法"},
+        "入门": {"daily_goal": 30, "weekly_ex": 20, "focus": "巩固基础，扩展数据结构知识"},
+        "初级": {"daily_goal": 40, "weekly_ex": 30, "focus": "深入学习函数与模块化编程"},
+        "中级": {"daily_goal": 50, "weekly_ex": 40, "focus": "掌握面向对象，提升代码设计能力"},
+        "高级": {"daily_goal": 60, "weekly_ex": 50, "focus": "攻克高级特性，培养架构思维"},
+        "专家": {"daily_goal": 90, "weekly_ex": 70, "focus": "精通进阶主题，参与开源项目"},
+        "大师": {"daily_goal": 120, "weekly_ex": 100, "focus": "持续精进，教导他人"}
+    }
+    cfg = level_cfg.get(user_level, level_cfg["初学者"])
+    current_level_idx = level_order.index(user_level) if user_level in level_order else 0
+    next_level = level_order[current_level_idx + 1] if current_level_idx + 1 < len(level_order) else None
+
     suggestions = []
+
+    # 1. 每日学习计划
+    daily_plan = {
+        "type": "daily_plan",
+        "title": "今日学习计划",
+        "icon": "📋",
+        "priority": 1,
+        "items": []
+    }
+    # 根据弱项推荐今日任务
     if weak_topics:
-        topics_str = "、".join([w["topic"] for w in weak_topics[:3]])
-        suggestions.append({
-            "type": "improve",
-            "title": "重点提升",
-            "content": f"你在{topics_str}方面错误较多，建议每天花30分钟针对性练习。从基础概念重新梳理，结合错题本中的题目反复练习直到完全掌握。",
-            "topics": weak_topics[:3]
-        })
-    if strong_topics:
-        topics_str = "、".join([s["topic"] for s in strong_topics[:3]])
-        suggestions.append({
-            "type": "strength",
-            "title": "学习亮点",
-            "content": f"你在{topics_str}方面掌握得很好，继续深入学习这些领域的进阶内容，挑战更高难度的题目。",
-            "topics": strong_topics[:3]
-        })
+        wt = weak_topics[0]
+        daily_plan["items"].append(f"复习「{wt['topic']}」错题（{wt['wrong_count']}道待复习），重点理解错误原因")
+    if stuck_topics:
+        st = stuck_topics[0]
+        daily_plan["items"].append(f"攻克「{st['topic']}」难点，当前进度{st['progress']}%，建议查阅资料或向AI助手提问")
     if new_topics:
         nt = new_topics[0]
-        suggestions.append({
+        daily_plan["items"].append(f"学习新知识「{nt['topic']}」（约{nt['estimated_time']}分钟），做好笔记")
+    daily_plan["items"].append(f"完成{cfg['weekly_ex'] // 7}道练习题，巩固今日所学")
+    if not daily_plan["items"]:
+        daily_plan["items"].append("从「变量与数据类型」开始你的Python学习之旅")
+        daily_plan["items"].append("完成3道入门练习题，建立学习信心")
+    suggestions.append(daily_plan)
+
+    # 2. 薄弱环节分析与提升方案
+    if weak_topics:
+        weak_detail = {
+            "type": "improve",
+            "title": "薄弱环节提升",
+            "icon": "🎯",
+            "priority": 2,
+            "content": f"你有{len(weak_topics)}个薄弱知识点，共{sum(w['wrong_count'] for w in weak_topics)}道错题待复习。",
+            "topics": weak_topics[:5],
+            "action_plan": [
+                "每天复习3-5道错题，确保理解每道题的考点",
+                "使用错题本功能标记已掌握的题目",
+                "针对薄弱知识点，向AI助手提问获取详细讲解",
+                "完成该知识点的专项练习题，目标正确率80%以上"
+            ]
+        }
+        suggestions.append(weak_detail)
+
+    # 3. 学习进度与等级提升
+    progress_detail = {
+        "type": "progress",
+        "title": "学习进度分析",
+        "icon": "📊",
+        "priority": 3,
+        "content": f"已掌握{mastered_count}/{total_kp}个知识点（{round(mastered_count/max(1,total_kp)*100)}%），当前等级：{user_level}。",
+        "stats": {
+            "mastered": mastered_count,
+            "learning": learning_count,
+            "total": total_kp,
+            "level": user_level,
+            "next_level": next_level,
+            "completed_ex": completed_ex
+        }
+    }
+    if next_level:
+        next_cfg = level_cfg.get(next_level, {})
+        next_level_req = LEARNING_LEVELS[current_level_idx + 1] if current_level_idx + 1 < len(LEARNING_LEVELS) else None
+        if next_level_req:
+            remaining_ex = max(0, next_level_req["exercises_required"] - completed_ex)
+            remaining_topics = max(0, next_level_req["topics_required"] - mastered_count)
+            remaining_time = max(0, next_level_req["time_required"] - total_practice)
+            progress_detail["next_level_requirements"] = {
+                "exercises_needed": remaining_ex,
+                "topics_needed": remaining_topics,
+                "time_needed": remaining_time,
+                "estimated_days": max(1, round((remaining_ex + remaining_topics * 3) / max(1, cfg['weekly_ex'] // 7)))
+            }
+            progress_detail["action_plan"] = [
+                f"还需完成{remaining_ex}道练习题即可升至「{next_level}」",
+                f"再掌握{remaining_topics}个知识点达到等级要求",
+                f"预计坚持学习{progress_detail['next_level_requirements']['estimated_days']}天可达成目标"
+            ]
+    suggestions.append(progress_detail)
+
+    # 4. 分类学习掌握度分析
+    if category_progress:
+        weakest_cat = min(category_progress, key=lambda x: x["avg_progress"])
+        strongest_cat = max(category_progress, key=lambda x: x["avg_progress"])
+        category_detail = {
+            "type": "category_analysis",
+            "title": "知识领域分析",
+            "icon": "🗂️",
+            "priority": 4,
+            "content": f"你的「{strongest_cat['category']}」掌握最好（{strongest_cat['avg_progress']}%），「{weakest_cat['category']}」需要加强（{weakest_cat['avg_progress']}%）。",
+            "categories": category_progress,
+            "action_plan": [
+                f"重点提升「{weakest_cat['category']}」领域，已掌握{weakest_cat['mastered']}/{weakest_cat['total']}个知识点",
+                f"在「{strongest_cat['category']}」领域可以挑战更高难度的内容",
+                "建议按「基础语法→数据结构→函数→面向对象→进阶特性」顺序系统学习"
+            ]
+        }
+        suggestions.append(category_detail)
+
+    # 5. 学习习惯与建议
+    habit_detail = {
+        "type": "habit",
+        "title": "学习习惯优化",
+        "icon": "💪",
+        "priority": 5,
+        "content": "",
+        "items": []
+    }
+    avg_daily = week_total / max(1, len([d for d in daily_times.values() if d > 0]))
+    if week_total > 0:
+        habit_detail["content"] = f"近7天学习{len([d for d in daily_times.values() if d > 0])}天，共{week_total}分钟，日均{round(avg_daily)}分钟。"
+    else:
+        habit_detail["content"] = "近7天暂无学习记录，现在就开始学习吧！"
+
+    if streak >= 3:
+        habit_detail["items"].append(f"连续学习{streak}天，保持这个好习惯！每完成7天连续学习可解锁专属成就")
+    else:
+        habit_detail["items"].append("建议每天固定时间学习，哪怕是15分钟也能积少成多")
+
+    if week_total < cfg["daily_goal"] * 3 and week_total > 0:
+        habit_detail["items"].append(f"当前日均学习{round(avg_daily)}分钟，建议提升至{cfg['daily_goal']}分钟以达到最佳学习效果")
+    elif week_total == 0:
+        habit_detail["items"].append("设定每日学习目标：从每天20分钟开始，逐步增加到60分钟")
+
+    if notes_count == 0:
+        habit_detail["items"].append("还没有写过学习笔记？笔记能帮助你加深记忆，试试记录今天的学习收获")
+    elif notes_count < 3:
+        habit_detail["items"].append(f"已有{notes_count}篇笔记，继续保持！每学一个新知识点就写一篇笔记")
+
+    if total_wrong > 0 and reviewed_wrong == 0:
+        habit_detail["items"].append(f"有{total_wrong}道错题还未复习，定期回顾错题是提升的关键")
+    elif total_wrong > 0 and reviewed_wrong < total_wrong:
+        habit_detail["items"].append(f"已复习{reviewed_wrong}/{total_wrong}道错题，继续加油，全部复习完后正确率会明显提升")
+
+    if completed_ex >= 50:
+        habit_detail["items"].append(f"已完成{completed_ex}道练习题，尝试挑战一些中等难度的题目突破舒适区")
+    elif completed_ex >= 10:
+        habit_detail["items"].append(f"已完成{completed_ex}道练习，建议增加编程题的练习比例，培养实际编码能力")
+    else:
+        habit_detail["items"].append("多做编程题而非只看选择题，实际动手写代码是学习编程最有效的方式")
+
+    if not habit_detail["items"]:
+        habit_detail["items"].append("保持每天学习的节奏，量变引起质变！")
+    suggestions.append(habit_detail)
+
+    # 6. 学习路径与推荐下一步
+    if strong_topics and new_topics:
+        next_detail = {
             "type": "next",
-            "title": "推荐学习",
-            "content": f"建议开始学习「{nt['topic']}」（{nt['category']}），预计需要{nt['estimated_time']}分钟。这是你知识体系中的缺失环节，掌握后可以解锁更多进阶内容。",
-            "topics": [{"topic": nt["topic"], "category": nt["category"], "estimated_time": nt["estimated_time"]}]
-        })
-    if not suggestions:
+            "title": "下一步学习推荐",
+            "icon": "🚀",
+            "priority": 6,
+            "content": f"基于你已掌握的「{strong_topics[0]['topic']}」，建议继续学习相关进阶内容。",
+            "recommended_topics": new_topics[:3],
+            "action_plan": [
+                f"优先学习「{new_topics[0]['topic']}」— 预计{new_topics[0]['estimated_time']}分钟，属于{new_topics[0]['category']}领域",
+                "学习时注意关联已掌握的知识，构建知识网络",
+                "每学完一个知识点就做对应的练习题检验理解程度"
+            ]
+        }
+        suggestions.append(next_detail)
+
+    # 7. 学习亮点
+    if strong_topics:
+        strength_detail = {
+            "type": "strength",
+            "title": "学习亮点",
+            "icon": "✨",
+            "priority": 7,
+            "content": f"已掌握{len(strong_topics)}个知识点",
+            "topics": strong_topics[:5],
+            "action_plan": [
+                "在已掌握的领域尝试实际项目，将知识转化为能力",
+                "可以帮助其他学习者解答相关问题，教学相长",
+                "挑战该领域的高级题目，从会用变为精通"
+            ]
+        }
+        suggestions.append(strength_detail)
+    else:
         suggestions.append({
             "type": "start",
-            "title": "开始学习",
-            "content": "欢迎开始Python学习之旅！建议从「变量与数据类型」开始，这是Python编程的基础。每天坚持学习30分钟，完成3-5道练习题，逐步积累。"
+            "title": "开启Python学习之旅",
+            "icon": "🌟",
+            "priority": 7,
+            "content": "欢迎来到Python学习世界！从这里开始你的编程之旅。",
+            "action_plan": [
+                "从「变量与数据类型」开始，这是所有编程的基础",
+                "每天坚持学习30分钟，完成3-5道练习题",
+                "使用AI助手随时解答你的疑问",
+                "动手写代码比只看教程更有效"
+            ]
         })
+
+    # 按优先级排序
+    suggestions.sort(key=lambda x: x.get("priority", 99))
 
     return {
         "suggestions": suggestions,
         "weak_topics": weak_topics,
         "strong_topics": strong_topics,
         "new_topics": new_topics,
+        "stuck_topics": stuck_topics,
+        "category_progress": category_progress,
+        "user_stats": {
+            "level": user_level,
+            "streak": streak,
+            "notes_count": notes_count,
+            "total_wrong": total_wrong,
+            "reviewed_wrong": reviewed_wrong,
+            "week_total_minutes": week_total,
+            "avg_daily_minutes": round(avg_daily)
+        },
         "progress_summary": {
             "mastered": mastered_count,
             "learning": learning_count,
@@ -3315,6 +3891,10 @@ async def shared_css():
 @app.get("/shared.js")
 async def shared_js():
     return FileResponse(os.path.join(BASE_DIR, "shared.js"))
+
+@app.get("/bg.jpg")
+async def bg_image():
+    return FileResponse(os.path.join(BASE_DIR, "bg.jpg"))
 
 # =============================================================================
 # 启动服务

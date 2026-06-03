@@ -189,6 +189,11 @@ body {
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar-content {
+    flex: 1;
     overflow-y: auto;
 }
 
@@ -250,6 +255,7 @@ body {
 .sidebar-footer {
     padding: 12px;
     border-top: 1px solid var(--border-color);
+    margin-top: auto;
 }
 
 .user-info {

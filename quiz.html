@@ -519,48 +519,6 @@
             color: var(--text-primary);
         }
 
-        .quiz-stats {
-            padding: 16px 24px;
-            background: var(--card-bg);
-            border-top: 1px solid var(--border-color);
-        }
-
-        .stats-info {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            margin-bottom: 12px;
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        .stat-label {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-
-        .progress-bar {
-            height: 6px;
-            background: rgba(99, 102, 241, 0.2);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--primary-color);
-            border-radius: 3px;
-            transition: width 0.3s;
-        }
-
         .result-modal {
             display: none;
             position: fixed;
@@ -648,71 +606,46 @@
                 </div>
             </div>
 
-            <div class="nav-section">
-                <ul class="nav-links">
-                    <li class="nav-link-item" onclick="navigateTo('/learn')">
-                        <span>💬</span> 新对话
-                    </li>
-                    <li class="nav-link-item" onclick="navigateTo('/code')">
-                        <span>💻</span> 代码分析
-                    </li>
-                    <li class="nav-link-item active" onclick="navigateTo('/quiz')">
-                        <span>📝</span> 练习题
-                    </li>
-                    <li class="nav-link-item" onclick="showErrorNotebook()">
-                        <span>📕</span> 错题本
-                    </li>
-                    <li class="nav-link-item" onclick="navigateTo('/notes')">
-                        <span>📒</span> 学习笔记
-                    </li>
-                    <li class="nav-link-item" onclick="navigateTo('/profile')">
-                        <span>👤</span> 个人中心
-                    </li>
-                </ul>
-            </div>
+            <div class="sidebar-content">
+                <div class="nav-section">
+                    <ul class="nav-links">
+                        <li class="nav-link-item" onclick="navigateTo('/learn')">
+                            <span>💬</span> 新对话
+                        </li>
+                        <li class="nav-link-item" onclick="navigateTo('/code')">
+                            <span>💻</span> 代码分析
+                        </li>
+                        <li class="nav-link-item active" onclick="navigateTo('/quiz')">
+                            <span>📝</span> 练习题
+                        </li>
+                        <li class="nav-link-item" onclick="showErrorNotebook()">
+                            <span>📕</span> 错题本
+                        </li>
+                        <li class="nav-link-item" onclick="navigateTo('/notes')">
+                            <span>📒</span> 学习笔记
+                        </li>
+                        <li class="nav-link-item" onclick="navigateTo('/profile')">
+                            <span>👤</span> 个人中心
+                        </li>
+                    </ul>
+                </div>
 
-            <div class="topics-section">
-                <div class="topics-title">学习主题</div>
-                <div class="topic-item active" onclick="loadTopicQuestions('Python基础', this)">
-                    Python基础
-                    <div class="topic-progress">8/15 已完成</div>
+                <div class="history-section">
+                    <div class="history-title" onclick="toggleHistory()">
+                        <span>📜</span> 练习历史
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="history-list" id="historyList">
+                    </div>
                 </div>
-                <div class="topic-item" onclick="loadTopicQuestions('条件判断', this)">
-                    条件判断
-                    <div class="topic-progress">5/10 已完成</div>
-                </div>
-                <div class="topic-item" onclick="loadTopicQuestions('循环结构', this)">
-                    循环结构
-                    <div class="topic-progress">3/12 已完成</div>
-                </div>
-                <div class="topic-item" onclick="loadTopicQuestions('函数', this)">
-                    函数
-                    <div class="topic-progress">0/15 已完成</div>
-                </div>
-                <div class="topic-item" onclick="loadTopicQuestions('面向对象', this)">
-                    面向对象
-                    <div class="topic-progress">2/18 已完成</div>
-                </div>
-                <div class="topic-item" onclick="loadTopicQuestions('列表与字典', this)">
-                    列表与字典
-                    <div class="topic-progress">6/12 已完成</div>
-                </div>
-                <div class="topic-item" onclick="loadTopicQuestions('文件操作', this)">
-                    文件操作
-                    <div class="topic-progress">1/8 已完成</div>
-                </div>
-                <div class="topic-item" onclick="loadTopicQuestions('异常处理', this)">
-                    异常处理
-                    <div class="topic-progress">0/10 已完成</div>
-                </div>
-            </div>
 
-            <div class="history-section">
-                <div class="history-title" onclick="toggleHistory()">
-                    <span>📜</span> 练习历史
-                    <span class="toggle-icon">▼</span>
-                </div>
-                <div class="history-list" id="historyList">
+                <div class="history-section" id="questionHistorySection" style="display:none;">
+                    <div class="history-title" onclick="toggleQuestionHistory()">
+                        <span>📋</span> 历史题目
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="history-list" id="questionHistoryList">
+                    </div>
                 </div>
             </div>
 
@@ -778,25 +711,6 @@
             <div class="quiz-container" id="quizContainer">
             </div>
 
-            <div class="quiz-stats">
-                <div class="stats-info">
-                    <div class="stat-item">
-                        <div class="stat-value" id="currentQuestion">未开始</div>
-                        <div class="stat-label">已答题目</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="correctCount">0</div>
-                        <div class="stat-label">正确数</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" id="totalQuestions">15</div>
-                        <div class="stat-label">总题数</div>
-                    </div>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-                </div>
-            </div>
 
             <div class="quiz-container" id="errorNotebookContainer" style="display:none;"></div>
         </main>
@@ -1280,7 +1194,6 @@
             document.getElementById('quizControls').style.display = '';
             document.getElementById('quizContainer').style.display = '';
             document.getElementById('errorNotebookContainer').style.display = 'none';
-            document.querySelector('.quiz-stats').style.display = '';
             document.querySelector('.quiz-generator-panel').style.display = '';
             
             const topicQuestions = getMockQuestions(topic);
@@ -1300,11 +1213,6 @@
             } else {
                 console.error('quizContainer element not found');
             }
-            
-            document.getElementById('currentQuestion').textContent = '1';
-            document.getElementById('correctCount').textContent = '0';
-            document.getElementById('totalQuestions').textContent = questions.length;
-            document.getElementById('progressFill').style.width = '0%';
             
             console.log('Loaded questions for:', topic, 'Count:', questions.length);
         }
@@ -1351,17 +1259,10 @@
                     questionAnswers = {};
                     document.getElementById('quizControls').style.display = '';
                     document.getElementById('quizContainer').style.display = '';
-                    document.querySelector('.quiz-stats').style.display = '';
-
                     document.querySelector('.main-title').textContent = `${topic} - 练习题`;
                     document.querySelector('.main-subtitle').textContent = `共 ${questions.length} 道题目，请完成以下练习`;
 
                     renderQuiz();
-
-                    document.getElementById('currentQuestion').textContent = '1';
-                    document.getElementById('correctCount').textContent = '0';
-                    document.getElementById('totalQuestions').textContent = questions.length;
-                    document.getElementById('progressFill').style.width = '0%';
 
                     document.getElementById('quizContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -1609,30 +1510,7 @@
         }
 
         function updateProgress() {
-            const total = questions.length;
-            const answered = Object.keys(userAnswers).length;
-            const progress = total > 0 ? (answered / total) * 100 : 0;
-            
-            document.getElementById('progressFill').style.width = `${progress}%`;
-            document.getElementById('currentQuestion').textContent = answered > 0 ? `${answered}/${total}` : '未开始';
-            
-            let correct = 0;
-            questions.forEach((q, index) => {
-                const userAnswer = userAnswers[index];
-                if (userAnswer === undefined || userAnswer === null || userAnswer === '') return;
-                
-                if (q.type === 'single_choice' && userAnswer === q.answer) {
-                    correct++;
-                } else if (q.type === 'fill_blank') {
-                    const correctAns = q.answer || (Array.isArray(q.answers) ? q.answers[0] : '');
-                    if (String(userAnswer).toLowerCase().trim() === String(correctAns).toLowerCase().trim()) correct++;
-                } else if (q.type === 'true_false') {
-                    const ua = String(userAnswer).toLowerCase();
-                    const ca = String(q.answer).toLowerCase();
-                    if (ua === ca || (ua === 'true' && q.answer === true) || (ua === 'false' && q.answer === false)) correct++;
-                }
-            });
-            document.getElementById('correctCount').textContent = correct;
+            // 仅跟踪答题进度，UI 统计已移除
         }
 
         function submitQuiz() {
@@ -1683,17 +1561,18 @@
                 }
             });
 
-            // 保存错题到后端
-            if (wrongList.length > 0) {
-                fetch('/api/wrong-answers/add', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({ wrong_answers: wrongList })
-                }).catch(() => {});
-            }
+            // 保存错题和答题统计到后端
+            fetch('/api/wrong-answers/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    wrong_answers: wrongList,
+                    topic_stats: { topic: currentTopic, correct: correct, total: total }
+                })
+            }).catch(() => {});
 
             const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
 
@@ -1905,7 +1784,6 @@
             if (errNavItem) errNavItem.classList.add('active');
 
             document.getElementById('quizContainer').style.display = 'none';
-            document.querySelector('.quiz-stats').style.display = 'none';
             document.querySelector('.quiz-generator-panel').style.display = 'none';
             document.getElementById('quizControls').style.display = 'none';
 
@@ -2002,15 +1880,16 @@
                 if (resp.ok) {
                     const data = await resp.json();
                     const list = data.history || [];
-                    let historyContainer = document.getElementById('historyList');
-                    if (!historyContainer) return;
+                    let section = document.getElementById('questionHistorySection');
+                    let container = document.getElementById('questionHistoryList');
+                    if (!section || !container) return;
 
                     if (list.length === 0) {
-                        historyContainer.innerHTML = '<div style="font-size:11px;color:var(--text-secondary);padding:8px;">暂无历史记录</div>';
-                        historyContainer.classList.add('expanded');
+                        section.style.display = 'none';
                         return;
                     }
 
+                    section.style.display = '';
                     let htm = '';
                     list.forEach(h => {
                         const typeNames = { single_choice: '单选', multiple_choice: '多选', fill_blank: '填空', true_false: '判断', coding: '编程' };
@@ -2023,10 +1902,15 @@
                             <button class="history-item-delete" onclick="event.stopPropagation();deleteHistoryRecord(${h.id})">删除</button>
                         </div>`;
                     });
-                    historyContainer.innerHTML = htm;
-                    historyContainer.classList.add('expanded');
+                    container.innerHTML = htm;
+                    container.classList.add('expanded');
                 }
             } catch (e) {}
+        }
+
+        function toggleQuestionHistory() {
+            const list = document.getElementById('questionHistoryList');
+            list.classList.toggle('expanded');
         }
 
         async function loadHistoryQuestions(historyId) {
@@ -2044,14 +1928,9 @@
                     document.getElementById('quizControls').style.display = '';
                     document.getElementById('quizContainer').style.display = '';
                     document.getElementById('errorNotebookContainer').style.display = 'none';
-                    document.querySelector('.quiz-stats').style.display = '';
                     document.querySelector('.quiz-generator-panel').style.display = '';
                     document.querySelector('.main-title').textContent = `${data.topic} - 历史题目`;
                     document.querySelector('.main-subtitle').textContent = `共 ${questions.length} 题 (${data.created_at ? data.created_at.slice(0,10) : ''})`;
-                    document.getElementById('totalQuestions').textContent = questions.length;
-                    document.getElementById('currentQuestion').textContent = '0';
-                    document.getElementById('correctCount').textContent = '0';
-                    document.getElementById('progressFill').style.width = '0%';
                     renderQuiz();
                     startAutoSave();
                 }

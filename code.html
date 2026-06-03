@@ -1280,7 +1280,7 @@ slow_function()`
 
         async function analyzeCode() {
             const code = document.getElementById('codeInput').value.trim();
-            
+
             if (!code) {
                 alert('请输入代码');
                 return;
@@ -1289,7 +1289,7 @@ slow_function()`
             document.getElementById('analysisResults').innerHTML = `
                 <div class="loading-indicator">
                     <div class="loading-spinner"></div>
-                    <span class="loading-text">正在分析代码...</span>
+                    <span class="loading-text">正在全面分析代码...</span>
                 </div>
             `;
 
@@ -1305,82 +1305,303 @@ slow_function()`
 
                 if (response.ok) {
                     const data = await response.json();
+                    // 同时运行代码获取运行时错误
+                    try {
+                        const runResp = await fetch('/api/code/run', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ code: code })
+                        });
+                        if (runResp.ok) {
+                            const runResult = await runResp.json();
+                            if (!runResult.success && runResult.error) {
+                                // 将运行时错误添加到错误列表
+                                if (!data.errors) data.errors = [];
+                                // 避免重复
+                                const hasRuntimeErr = data.errors.some(e => e.type === '运行错误');
+                                if (!hasRuntimeErr) {
+                                    data.errors.push({
+                                        type: '运行错误',
+                                        message: '代码执行失败',
+                                        description: runResult.error,
+                                        line: 'N/A',
+                                        severity: '高',
+                                        solution: '请根据上述错误信息修正代码',
+                                        corrected_code: ''
+                                    });
+                                }
+                            }
+                        }
+                    } catch (e) {}
                     displayAnalysisResults(data);
                 } else {
                     displayAnalysisResults(getMockAnalysis(code));
                 }
             } catch (error) {
+                console.error('分析失败:', error);
                 displayAnalysisResults(getMockAnalysis(code));
             }
         }
 
         function getMockAnalysis(code) {
             const errors = [];
-            let optimizedCode = code;
+            const lines = code.split('\n');
 
-            if (code.includes('len(numbers)') && code.includes('/')) {
+            // 语法检测：缺少冒号
+            const colonKeywords = ['if', 'elif', 'else', 'for', 'while', 'def', 'class', 'try', 'except', 'finally', 'with'];
+            lines.forEach((line, idx) => {
+                const stripped = line.trim();
+                for (const kw of colonKeywords) {
+                    if ((stripped.startsWith(kw + ' ') || stripped === kw) && !stripped.endsWith(':')) {
+                        errors.push({
+                            type: '语法错误',
+                            message: `第${idx+1}行：'${kw}'语句缺少冒号(:)`,
+                            description: `Python中${kw}语句必须以冒号(:)结尾，缺少冒号会导致SyntaxError。`,
+                            line: idx + 1,
+                            severity: '高',
+                            solution: `在"${stripped}"末尾添加冒号：${stripped}:`,
+                            corrected_code: stripped + ':'
+                        });
+                        break;
+                    }
+                }
+            });
+
+            // 括号匹配检测
+            const stack = [];
+            const pairs = {'(': ')', '[': ']', '{': '}'};
+            lines.forEach((line, lineIdx) => {
+                for (const ch of line) {
+                    if (ch in pairs) {
+                        stack.push({expected: pairs[ch], line: lineIdx + 1});
+                    } else if (Object.values(pairs).includes(ch)) {
+                        if (stack.length && stack[stack.length-1].expected === ch) {
+                            stack.pop();
+                        } else if (!stack.length) {
+                            errors.push({
+                                type: '语法错误',
+                                message: `第${lineIdx+1}行：多余的'${ch}'`,
+                                description: `'${ch}'前面没有匹配的左括号。`,
+                                line: lineIdx + 1,
+                                severity: '高',
+                                solution: '删除多余的右括号或添加匹配的左括号',
+                                corrected_code: ''
+                            });
+                        }
+                    }
+                }
+            });
+            stack.forEach(item => {
                 errors.push({
-                    type: 'ZeroDivisionError',
-                    message: '可能的除零错误',
-                    description: '当numbers列表为空时，len(numbers)返回0，会导致ZeroDivisionError',
-                    line: code.split('\n').findIndex(line => line.includes('/ len')) + 1,
-                    solution: '在除法前检查列表是否为空',
-                    corrected_code: code.replace(
-                        /return total \/ len\(numbers\)/,
-                        'if len(numbers) == 0:\n        return 0\n    return total / len(numbers)'
-                    )
+                    type: '语法错误',
+                    message: `第${item.line}行：括号不匹配，缺少'${item.expected}'`,
+                    description: `在${item.line}行附近有左括号没有闭合。`,
+                    line: item.line,
+                    severity: '高',
+                    solution: `在合适位置添加'${item.expected}'以闭合括号`,
+                    corrected_code: ''
+                });
+            });
+
+            // 占位符检测
+            lines.forEach((line, idx) => {
+                if (line.includes('____')) {
+                    errors.push({
+                        type: '代码不完整',
+                        message: `第${idx+1}行：存在未完成的占位符'____'`,
+                        description: '代码中有____占位符，表示此处需要填写实际代码。',
+                        line: idx + 1,
+                        severity: '中',
+                        solution: '将____替换为实际的代码逻辑',
+                        corrected_code: ''
+                    });
+                }
+            });
+
+            // 除零检测
+            lines.forEach((line, idx) => {
+                if (line.includes('/ len(') || line.includes('/len(')) {
+                    errors.push({
+                        type: '运行时错误',
+                        message: `第${idx+1}行：可能的除零错误(ZeroDivisionError)`,
+                        description: '当容器为空时，len()返回0作为除数会导致ZeroDivisionError。',
+                        line: idx + 1,
+                        severity: '高',
+                        solution: '在除法前检查容器是否为空：if len(x) > 0: result = total / len(x)',
+                        corrected_code: ''
+                    });
+                }
+                const stripped = line.trim();
+                if ((stripped.includes('/ 0') || stripped.includes('/0')) && !stripped.startsWith('#')) {
+                    errors.push({
+                        type: '运行时错误',
+                        message: `第${idx+1}行：直接除以0`,
+                        description: '除以0会触发ZeroDivisionError。',
+                        line: idx + 1,
+                        severity: '高',
+                        solution: '检查除数不能为0，添加判断条件',
+                        corrected_code: ''
+                    });
+                }
+            });
+
+            // f-string大括号不匹配
+            lines.forEach((line, idx) => {
+                if ((line.includes('f"') || line.includes("f'")) && !line.trim().startsWith('#')) {
+                    const openB = (line.match(/(?<!\{)\{(?!\{)/g) || []).length;
+                    const closeB = (line.match(/(?<!\})\}(?!\})/g) || []).length;
+                    if (openB !== closeB) {
+                        errors.push({
+                            type: '语法错误',
+                            message: `第${idx+1}行：f-string中大括号不匹配`,
+                            description: 'f-string中的大括号需要成对出现。',
+                            line: idx + 1,
+                            severity: '高',
+                            solution: '检查并修正f-string中的大括号配对',
+                            corrected_code: ''
+                        });
+                    }
+                }
+            });
+
+            // range(len()) 风格建议
+            lines.forEach((line, idx) => {
+                if (line.includes('range(len(')) {
+                    errors.push({
+                        type: '代码风格',
+                        message: `第${idx+1}行：建议使用enumerate()代替range(len())`,
+                        description: 'range(len(list))不是Pythonic的做法。',
+                        line: idx + 1,
+                        severity: '低',
+                        solution: '使用 for i, item in enumerate(list) 或直接 for item in list',
+                        corrected_code: ''
+                    });
+                }
+            });
+
+            // 空pass代码块
+            lines.forEach((line, idx) => {
+                if (line.trim() === 'pass' && idx > 0) {
+                    const prev = lines[idx-1].trim();
+                    if (prev.endsWith(':')) {
+                        errors.push({
+                            type: '代码不完整',
+                            message: `第${idx+1}行：空代码块(仅有pass)`,
+                            description: '代码块中只有pass语句，功能尚未实现。',
+                            line: idx + 1,
+                            severity: '低',
+                            solution: '实现实际的代码逻辑替换pass语句',
+                            corrected_code: ''
+                        });
+                    }
+                }
+            });
+
+            // 条件永远为True/False
+            lines.forEach((line, idx) => {
+                const stripped = line.trim();
+                if (/if\s+True\s*:/.test(stripped)) {
+                    errors.push({
+                        type: '逻辑错误',
+                        message: `第${idx+1}行：条件永远为True`,
+                        description: 'if True: 条件永远成立，else分支永远不会执行。',
+                        line: idx + 1,
+                        severity: '中',
+                        solution: '检查是否应该使用变量而非字面量True',
+                        corrected_code: ''
+                    });
+                }
+                if (/if\s+False\s*:/.test(stripped)) {
+                    errors.push({
+                        type: '逻辑错误',
+                        message: `第${idx+1}行：条件永远为False`,
+                        description: 'if False: 条件永远不成立，该分支永远不会执行。',
+                        line: idx + 1,
+                        severity: '中',
+                        solution: '检查是否应该使用变量而非字面量False',
+                        corrected_code: ''
+                    });
+                }
+            });
+
+            // 缩进混用
+            const hasTab = lines.some(l => l.startsWith('\t'));
+            const hasSpace = lines.some(l => l.startsWith(' '));
+            if (hasTab && hasSpace) {
+                errors.push({
+                    type: '代码风格',
+                    message: '缩进方式不一致',
+                    description: '代码中同时使用了Tab和空格缩进，可能导致IndentationError。',
+                    line: 1,
+                    severity: '中',
+                    solution: '统一使用空格（推荐4个空格）进行缩进',
+                    corrected_code: ''
                 });
             }
 
-            if (!code.includes('if') && !code.includes('try')) {
-                errors.push({
-                    type: '建议优化',
-                    message: '缺乏错误处理',
-                    description: '建议添加适当的错误处理机制，使代码更加健壮',
-                    line: 1,
-                    solution: '考虑添加try-except块或条件检查',
-                    corrected_code: code
-                });
-            }
+            // 赋值语句不完整
+            lines.forEach((line, idx) => {
+                const stripped = line.trim();
+                if (stripped.startsWith('=') && !stripped.startsWith('==')) {
+                    errors.push({
+                        type: '语法错误',
+                        message: `第${idx+1}行：赋值语句不完整`,
+                        description: '赋值语句缺少左值（变量名）。',
+                        line: idx + 1,
+                        severity: '高',
+                        solution: '补全赋值语句的左值',
+                        corrected_code: ''
+                    });
+                }
+            });
 
-            if (code.includes('print(') && !code.includes('def ') && !code.includes('class ')) {
-                errors.push({
-                    type: '代码结构',
-                    message: '代码可封装为函数',
-                    description: '将重复代码封装为函数可以提高代码的复用性和可读性',
-                    line: 1,
-                    solution: '考虑将代码封装为函数',
-                    corrected_code: code
-                });
+            // 生成优化建议
+            const suggestions = [];
+            if (errors.length === 0) {
+                suggestions.push({type: '整体评价', message: '未检测到明显错误，代码质量良好！'});
+            } else {
+                const highErrors = errors.filter(e => e.severity === '高');
+                if (highErrors.length > 0) {
+                    suggestions.push({type: '安全警告', message: `检测到${highErrors.length}个严重错误，需要立即修复才能正常运行。`});
+                }
+                suggestions.push({type: '学习建议', message: '建议仔细阅读错误描述和解决方案，理解每个错误的原理。'});
             }
 
             return {
                 errors: errors,
-                optimized_code: optimizedCode,
-                suggestions: [
-                    { type: '代码风格', message: '代码格式良好，建议使用PEP8规范' },
-                    { type: '性能优化', message: '当前代码复杂度较低，性能良好' }
-                ]
+                optimized_code: code,
+                suggestions: suggestions
             };
         }
 
         function displayAnalysisResults(data) {
             const container = document.getElementById('analysisResults');
-            
+
             if (data.errors && data.errors.length > 0) {
                 let html = `
                     <div class="result-section">
                         <div class="result-title">
-                            <span>⚠️</span> 检测到的问题
+                            <span>⚠️</span> 检测到 ${data.errors.length} 个问题
                         </div>
                 `;
 
                 data.errors.forEach((error, index) => {
+                    const severityColor = error.severity === '高' ? 'var(--error-color)' :
+                                          error.severity === '中' ? 'var(--warning-color)' : 'var(--text-secondary)';
+                    const severityBg = error.severity === '高' ? 'rgba(239,68,68,0.15)' :
+                                       error.severity === '中' ? 'rgba(245,158,11,0.15)' : 'rgba(100,116,139,0.15)';
+
                     html += `
-                        <div class="error-item">
-                            <div class="error-title">${index + 1}. ${error.message}</div>
+                        <div class="error-item" style="border-left-color: ${severityColor};">
+                            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                                <span class="error-title" style="margin-bottom:0;">${index + 1}. ${error.message}</span>
+                                <span style="padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:${severityBg};color:${severityColor};">${error.severity || '中'}</span>
+                            </div>
                             <div class="error-desc">${error.description}</div>
-                            ${error.line ? `<div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">位置：第 ${error.line} 行</div>` : ''}
+                            ${error.line && error.line !== 'N/A' ? `<div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">位置：第 ${error.line} 行</div>` : ''}
                             <div class="error-solution">
                                 <div class="solution-title">💡 解决方案</div>
                                 <div style="font-size: 12px; color: var(--text-primary);">${error.solution}</div>
@@ -1425,6 +1646,34 @@ slow_function()`
                 suggestionsHtml += '</div>';
                 container.innerHTML += suggestionsHtml;
             }
+
+            // 显示优化后的代码
+            if (data.optimized_code && data.optimized_code.trim()) {
+                container.innerHTML += `
+                    <div class="result-section">
+                        <div class="result-title">
+                            <span>✨</span> 优化后代码
+                        </div>
+                        <div class="generated-code">
+                            <div class="generated-code-header">
+                                <span class="generated-code-title">修正后的代码</span>
+                                <button class="copy-btn" onclick="copyOptimizedCode(this)">复制代码</button>
+                            </div>
+                            <div class="generated-code-content">
+                                <pre>${escapeHtml(data.optimized_code)}</pre>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function copyOptimizedCode(btn) {
+            const code = btn.closest('.result-section').querySelector('pre').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = '已复制!';
+                setTimeout(() => { btn.textContent = '复制代码'; }, 2000);
+            });
         }
 
         async function generateCode() {
